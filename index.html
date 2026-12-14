@@ -1,0 +1,3589 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CampusCore — College Student Management System." />
+    <title>CampusCore — Student Management System</title>
+
+    <!-- Chrome Tab Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link
+      rel="alternate icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 8L6 13l10 5 10-5-10-5zm-6 8.5V21c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5l-6 3.1-6-3.1z' fill='%23fff'/%3E%3C/svg%3E"
+    />
+
+    <script>
+      (() => {
+        try {
+          const saved =
+            localStorage.getItem("campuscore_theme_v1") ||
+            localStorage.getItem("edupulse_theme_v1");
+          document.documentElement.setAttribute(
+            "data-theme",
+            saved === "light" || saved === "dark" ? saved : "dark"
+          );
+        } catch {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Modular CSS Cascade -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <!-- Public CampusCore Front Page (Visible before Portal Sign In) -->
+    <section class="landing-screen" id="landing-screen" aria-label="CampusCore Portal Home">
+      <header class="landing-header">
+        <div class="landing-brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="campuscore-landing-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4F46E5" />
+                  <stop offset="100%" stop-color="#06B6D4" />
+                </linearGradient>
+              </defs>
+              <rect width="32" height="32" rx="9" fill="url(#campuscore-landing-bg)" />
+              <path d="M16 7.5L5.5 13L16 18.5L26.5 13L16 7.5Z" fill="#FFFFFF" fill-opacity="0.96" />
+              <path d="M9.5 16.5V21.2C9.5 22.8 12.4 24.5 16 24.5C19.6 24.5 22.5 22.8 22.5 21.2V16.5L16 19.9L9.5 16.5Z" fill="#FFFFFF" fill-opacity="0.88" />
+              <circle cx="25.5" cy="18.5" r="2" fill="#E0F2FE" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">CampusCore</span>
+          </div>
+        </div>
+
+        <div class="landing-header-actions">
+          <button
+            type="button"
+            class="btn-secondary-sm"
+            id="landing-theme-btn"
+            aria-label="Toggle color theme"
+          >
+            Light / Dark
+          </button>
+          <button
+            type="button"
+            class="btn-primary-cta"
+            id="landing-auth-btn"
+          >
+            Login / Sign Up
+          </button>
+        </div>
+      </header>
+
+      <main class="landing-main">
+        <div class="landing-hero">
+          <span class="landing-kicker">College Academic &amp; Student Management</span>
+          <h1 class="landing-title">
+            One structured portal for College Administration, Faculty, and Students.
+          </h1>
+          <p class="landing-subtitle">
+            CampusCore separates institutional operations into dedicated role portals—keeping student records, attendance registers, tuition fee receipts, batch lifecycles, and circulars organized and private until authenticated.
+          </p>
+          <div class="landing-hero-actions">
+            <button type="button" class="btn-primary-cta" id="landing-hero-signin-btn">
+              Enter CampusCore Portal &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div class="landing-portals-grid" role="region" aria-label="Campus Portals">
+          <article class="landing-portal-card" data-portal-theme="admin">
+            <div class="landing-portal-top">
+              <span class="pill pill-emerald">Administration</span>
+              <span class="landing-portal-tag mono">Full Control</span>
+            </div>
+            <h2 class="landing-portal-title">Admin Portal</h2>
+            <p class="landing-portal-desc">
+              Manage admissions, student lifecycle, batch graduation or removal, branch setup, fee collection receipts, notices, Excel/JSON import, and user accounts.
+            </p>
+            <button type="button" class="btn-secondary-sm landing-portal-btn" data-portal-auth="admin">
+              Admin Login / Sign Up &rarr;
+            </button>
+          </article>
+
+          <article class="landing-portal-card" data-portal-theme="teacher">
+            <div class="landing-portal-top">
+              <span class="pill pill-cyan">Faculty</span>
+              <span class="landing-portal-tag mono">Department Scope</span>
+            </div>
+            <h2 class="landing-portal-title">Teacher Portal</h2>
+            <p class="landing-portal-desc">
+              View students in your assigned department, mark daily date-wise attendance, update academic CGPA scores, and post class or exam circulars.
+            </p>
+            <button type="button" class="btn-secondary-sm landing-portal-btn" data-portal-auth="teacher">
+              Teacher Login / Sign Up &rarr;
+            </button>
+          </article>
+
+          <article class="landing-portal-card" data-portal-theme="student">
+            <div class="landing-portal-top">
+              <span class="pill pill-indigo">Academics</span>
+              <span class="landing-portal-tag mono">Personal Record</span>
+            </div>
+            <h2 class="landing-portal-title">Student Portal</h2>
+            <p class="landing-portal-desc">
+              Check your own attendance calendar, CGPA summary, fee status, and official campus announcements without exposing internal staff controls.
+            </p>
+            <button type="button" class="btn-secondary-sm landing-portal-btn" data-portal-auth="student">
+              Student Login / Sign Up &rarr;
+            </button>
+          </article>
+        </div>
+
+        <section class="landing-highlights" aria-label="System Highlights">
+          <div class="landing-highlight-item">
+            <strong>Role-Isolated Views</strong>
+            <span>Each portal unlocks only the tools and records relevant to that role.</span>
+          </div>
+          <div class="landing-highlight-item">
+            <strong>Date-Wise Registers</strong>
+            <span>Track daily Present, Late, Absent, and Excused history per student.</span>
+          </div>
+          <div class="landing-highlight-item">
+            <strong>Fee Receipts &amp; Printing</strong>
+            <span>Generate theme-consistent printable student profiles and tuition receipts.</span>
+          </div>
+          <div class="landing-highlight-item">
+            <strong>Runs Offline &amp; Locally</strong>
+            <span>Zero backend setup required—saves automatically in your browser storage.</span>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <!-- Mobile Backdrop -->
+      <div
+        class="sidebar-backdrop"
+        id="sidebar-backdrop"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Left Collapsible Sidebar -->
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="College Navigation"
+      >
+        <div class="sidebar-header">
+          <a href="#overview" class="brand" id="brand-home">
+            <span class="brand-logo" aria-hidden="true">
+              <svg
+                width="36"
+                height="36"
+                viewBox="0 0 32 32"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient
+                    id="campuscore-brand-bg"
+                    x1="2"
+                    y1="2"
+                    x2="30"
+                    y2="30"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stop-color="#4F46E5" />
+                    <stop offset="100%" stop-color="#06B6D4" />
+                  </linearGradient>
+                </defs>
+                <rect width="32" height="32" rx="9" fill="url(#campuscore-brand-bg)" />
+                <path
+                  d="M16 7.5L5.5 13L16 18.5L26.5 13L16 7.5Z"
+                  fill="#FFFFFF"
+                  fill-opacity="0.96"
+                />
+                <path
+                  d="M9.5 16.5V21.2C9.5 22.8 12.4 24.5 16 24.5C19.6 24.5 22.5 22.8 22.5 21.2V16.5L16 19.9L9.5 16.5Z"
+                  fill="#FFFFFF"
+                  fill-opacity="0.88"
+                />
+                <circle cx="25.5" cy="18.5" r="2" fill="#E0F2FE" />
+                <path
+                  d="M25.5 13.4V17"
+                  stroke="#FFFFFF"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">CampusCore</span>
+            </span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn sidebar-collapse-btn"
+            id="sidebar-collapse-btn"
+            title="Collapse sidebar"
+            aria-label="Toggle sidebar width"
+            aria-expanded="true"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M9 3v18" />
+              <path d="m16 15-3-3 3-3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <nav class="sidebar-section" aria-label="Menu">
+            <p class="sidebar-label" id="sidebar-portal-label">Menu</p>
+            <ul class="nav-list" role="list">
+              <li id="sidebar-nav-admin" hidden>
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="admin-panel"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Admin Console</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-teacher" hidden>
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="teacher-panel"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Teacher Workspace</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-student" hidden>
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="student-portal"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Student Portal</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-overview">
+                <button
+                  type="button"
+                  class="nav-item active"
+                  data-view="overview"
+                  aria-current="page"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="7" height="9" x="3" y="3" rx="1.5" />
+                      <rect width="7" height="5" x="14" y="3" rx="1.5" />
+                      <rect width="7" height="9" x="14" y="12" rx="1.5" />
+                      <rect width="7" height="5" x="3" y="16" rx="1.5" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Dashboard</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="nav-item"
+                  id="sidebar-notices-btn"
+                  data-view="notices"
+                  title="View Campus Notices & Circulars"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Notices</span>
+                  <span class="nav-badge mono" id="sidebar-notices-badge">0</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-directory">
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="directory"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">All Students</span>
+                  <span class="nav-badge mono" id="sidebar-total-badge">0</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-attendance">
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="attendance"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 2v4" />
+                      <path d="M16 2v4" />
+                      <rect width="18" height="18" x="3" y="4" rx="2" />
+                      <path d="M3 10h18" />
+                      <path d="m9 16 2 2 4-4" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Attendance</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-fees">
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="fees"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="14" x="2" y="5" rx="2" />
+                      <line x1="2" x2="22" y1="10" y2="10" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Fee Records</span>
+                  <span class="nav-badge mono" id="sidebar-pending-fees-badge">0</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-departments">
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="departments"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3v18h18" />
+                      <path d="m19 9-5 5-4-4-3 3" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Department Summary</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-audit" hidden>
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="audit"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 8v4l3 3" />
+                      <circle cx="12" cy="12" r="9" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Audit Log</span>
+                  <span class="nav-badge mono" id="sidebar-audit-badge">0</span>
+                </button>
+              </li>
+              <li id="sidebar-nav-rules">
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="rules"
+                  title="Campus Rules, Required Information & Discipline"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Campus Rules</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="nav-item"
+                  id="sidebar-nav-settings"
+                  data-view="settings"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Settings</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="sidebar-section" id="sidebar-departments-section">
+            <div class="sidebar-label-row">
+              <p class="sidebar-label">Departments</p>
+              <button
+                type="button"
+                class="sidebar-clear-branch"
+                id="sidebar-all-branches"
+                title="Show all departments"
+              >
+                All
+              </button>
+            </div>
+            <ul
+              class="branch-counter-list"
+              id="sidebar-branch-counters"
+              role="list"
+            >
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sync-status" title="Changes auto-save in your browser">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span class="sync-text">Auto-saved locally</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="main-wrapper">
+        <!-- Sticky Top Bar -->
+        <header class="topbar" id="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="icon-btn mobile-menu-btn"
+              id="mobile-menu-btn"
+              aria-label="Open menu"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+
+            <div class="page-heading">
+              <span class="breadcrumb-kicker" id="topbar-role-kicker">Campus Portal</span>
+              <h1 class="page-title" id="topbar-title">Dashboard</h1>
+            </div>
+          </div>
+
+          <div class="topbar-center" id="topbar-search-container">
+            <div class="search-wrapper">
+              <svg
+                class="search-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                id="global-search-input"
+                class="search-input"
+                placeholder="Search by name, roll no, or phone..."
+                aria-label="Search by name, roll no, or phone"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="search-clear-btn"
+                aria-label="Clear search"
+                hidden
+              >
+                &times;
+              </button>
+              <kbd class="shortcut-kbd" id="search-kbd" title="Press / to search">
+                /
+              </kbd>
+              <button
+                type="button"
+                class="mobile-search-close"
+                id="mobile-search-close"
+                aria-label="Close search bar"
+                title="Close search"
+              >
+                &times;
+              </button>
+            </div>
+          </div>
+
+          <div class="mobile-topbar-actions">
+            <button
+              type="button"
+              class="mobile-search-trigger"
+              id="mobile-search-trigger"
+              aria-label="Search students"
+              aria-expanded="false"
+              title="Tap to search students"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <span class="mobile-search-placeholder">Search...</span>
+              <span class="mobile-search-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn mobile-more-btn"
+              id="mobile-more-btn"
+              aria-label="Open header actions"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="More options"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="5" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="12" cy="19" r="1" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="topbar-right" id="topbar-right">
+            <div class="topbar-portability" id="topbar-portability">
+              <button
+                type="button"
+                class="btn-secondary-sm"
+                id="topbar-export-csv-btn"
+                title="Download Excel (CSV) of visible or all students"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span class="btn-label-hide-sm">Download Excel (CSV)</span>
+              </button>
+              <button
+                type="button"
+                class="btn-secondary-sm"
+                id="topbar-json-btn"
+                title="Backup or restore student records"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" />
+                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                </svg>
+                <span class="btn-label-hide-sm">Backup / Restore</span>
+              </button>
+            </div>
+
+            <div
+              class="view-switcher"
+              role="group"
+              aria-label="List layout"
+            >
+              <button
+                type="button"
+                class="view-switch-btn active"
+                id="switch-table-view"
+                data-mode="table"
+                title="Table View"
+                aria-pressed="true"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v18" />
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M3 9h18" />
+                  <path d="M3 15h18" />
+                </svg>
+                <span>Table</span>
+              </button>
+              <button
+                type="button"
+                class="view-switch-btn"
+                id="switch-card-view"
+                data-mode="cards"
+                title="Card Grid"
+                aria-pressed="false"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="7" height="7" x="3" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="14" rx="1" />
+                  <rect width="7" height="7" x="3" y="14" rx="1" />
+                </svg>
+                <span>Cards</span>
+              </button>
+            </div>
+
+            <div
+              class="auth-status-btn is-badge-only"
+              id="auth-status-btn"
+              title="Active Portal Session"
+            >
+              <span class="pill pill-amber role-chip-pill">Guest</span>
+              <span class="auth-btn-label btn-label-hide-sm">Portal Sign In</span>
+            </div>
+
+            <button
+              type="button"
+              class="btn-secondary-sm topbar-signout-btn"
+              id="topbar-signout-btn"
+              hidden
+            >
+              Sign Out
+            </button>
+
+            <button
+              type="button"
+              class="btn-primary-cta"
+              id="enroll-student-btn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+              <span>Add Student</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Active Search Banner -->
+        <div class="search-context-bar" id="search-context-bar" hidden>
+          <span id="search-context-text"></span>
+          <button type="button" class="link-btn" id="search-context-clear">
+            Clear search
+          </button>
+        </div>
+
+        <!-- RBAC Guest / Teacher Permission Notice -->
+        <div class="rbac-notice-banner is-guest" id="rbac-notice-banner" hidden></div>
+
+        <!-- Main View Content -->
+        <main class="main-content" id="main-content">
+          <!-- VIEW 1: DASHBOARD -->
+          <section
+            class="view-section active"
+            id="view-overview"
+            aria-labelledby="topbar-title"
+          >
+            <div class="kpi-grid" id="overview-kpis">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Students by Department &amp; Course</h2>
+                    <p class="card-subtitle">
+                      Live student count and average CGPA in each branch
+                    </p>
+                  </div>
+                  <span class="pill pill-cyan mono" id="overview-dist-scope">
+                    All Students
+                  </span>
+                </header>
+                <div class="overview-dist-layout">
+                  <div class="overview-donut-col" id="overview-branch-donut">
+                    <!-- Populated dynamically -->
+                  </div>
+                  <div class="branch-bars-list" id="overview-branch-bars">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+                <div class="overview-course-strip" id="overview-course-pills">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Attendance &amp; Fee Overview</h2>
+                    <p class="card-subtitle">
+                      Student status, attendance rate, and pending fees
+                    </p>
+                  </div>
+                  <span class="pill pill-indigo mono" id="overview-active-rate">
+                    0% Active
+                  </span>
+                </header>
+                <div class="cohort-health-body" id="overview-cohort-health">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Top Students</h2>
+                    <p class="card-subtitle">
+                      Highest CGPA scorers across all branches
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-ghost-sm"
+                    data-goto-view="directory"
+                  >
+                    View Student List &rarr;
+                  </button>
+                </header>
+                <div class="performers-list" id="overview-top-performers">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Needs Attention</h2>
+                    <p class="card-subtitle">
+                      Low attendance (&lt;75%), on leave, or unpaid fees
+                    </p>
+                  </div>
+                  <span class="pill pill-amber mono" id="overview-watchlist-count">
+                    0 Flagged
+                  </span>
+                </header>
+                <div class="watchlist-container" id="overview-watchlist">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+
+            <article class="surface-card notices-board-card" id="overview-notices-card">
+              <header class="card-header">
+                <div>
+                  <h2 class="card-title">Notices &amp; Circulars</h2>
+                  <p class="card-subtitle">
+                    Official campus announcements visible to students, staff, and visitors
+                  </p>
+                </div>
+                <div class="analytics-header-actions">
+                  <span class="pill pill-indigo mono" id="overview-notices-count">
+                    0 Active
+                  </span>
+                  <button
+                    type="button"
+                    class="btn-ghost-sm"
+                    data-goto-view="notices"
+                  >
+                    Open Notices Board &rarr;
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primary-cta btn-sm"
+                    id="open-post-notice-btn"
+                    hidden
+                  >
+                    + Post Notice
+                  </button>
+                </div>
+              </header>
+              <div class="notices-list" id="overview-notices-list">
+                <!-- Populated dynamically -->
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 1B: SEPARATE NOTICES & CIRCULARS SECTION -->
+          <section
+            class="view-section"
+            id="view-notices"
+            aria-label="Campus Notices and Circulars"
+            hidden
+          >
+            <div class="surface-card filter-toolbar">
+              <div class="section-top-row">
+                <div>
+                  <h2 class="card-title">Campus Notices &amp; Circulars</h2>
+                  <p class="card-subtitle">
+                    Exam schedules, fee circulars, and department announcements for all students and staff
+                  </p>
+                </div>
+                <div class="analytics-header-actions">
+                  <span class="pill pill-indigo mono" id="notices-view-count">0 Active</span>
+                  <button
+                    type="button"
+                    class="btn-primary-cta btn-sm"
+                    id="notices-page-post-btn"
+                    hidden
+                  >
+                    + Post Notice
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-controls filter-controls-4">
+                <div class="filter-field">
+                  <label for="notice-search-input">Search Notices</label>
+                  <input
+                    type="search"
+                    id="notice-search-input"
+                    placeholder="Search title, message, or sender"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="filter-field">
+                  <label for="notice-filter-priority">Priority</label>
+                  <select id="notice-filter-priority">
+                    <option value="">All Priorities</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="Normal">Normal</option>
+                  </select>
+                </div>
+                <div class="filter-field">
+                  <label for="notice-filter-audience">Audience</label>
+                  <select id="notice-filter-audience">
+                    <option value="">All Audiences</option>
+                    <option value="All Campus">All Campus</option>
+                  </select>
+                </div>
+                <div class="filter-field filter-reset-col">
+                  <label>&nbsp;</label>
+                  <button type="button" class="btn-secondary-sm" id="notice-clear-filters-btn">
+                    Reset Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="notices-board-grid" id="notices-page-list">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- VIEW 2: ALL STUDENTS (STUDENT LIST) -->
+          <section
+            class="view-section"
+            id="view-directory"
+            aria-label="Student List"
+            hidden
+          >
+            <div class="surface-card filter-toolbar">
+              <div class="filter-controls">
+                <div class="filter-field">
+                  <label for="filter-branch">Branch</label>
+                  <select id="filter-branch">
+                    <option value="">All Branches</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical Engineering">
+                      Electrical Engineering
+                    </option>
+                    <option value="Mechanical Engineering">
+                      Mechanical Engineering
+                    </option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Electronics">Electronics</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-course">Course</label>
+                  <select id="filter-course">
+                    <option value="">All Courses</option>
+                    <option value="B.Tech">B.Tech</option>
+                    <option value="M.Tech">M.Tech</option>
+                    <option value="B.Sc">B.Sc</option>
+                    <option value="M.Sc">M.Sc</option>
+                    <option value="BCA">BCA</option>
+                    <option value="MCA">MCA</option>
+                    <option value="BBA">BBA</option>
+                    <option value="PhD">PhD</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-status">Status</label>
+                  <select id="filter-status">
+                    <option value="">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="On Leave">On Leave</option>
+                    <option value="Graduated">Graduated</option>
+                    <option value="Archived">Archived</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-batch">Batch</label>
+                  <input
+                    type="text"
+                    id="filter-batch"
+                    placeholder="e.g. 2025"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="filter-field">
+                  <label for="sort-select">Sort By</label>
+                  <select id="sort-select">
+                    <option value="id-asc">Student ID (Asc)</option>
+                    <option value="name-asc">Name (A &ndash; Z)</option>
+                    <option value="name-desc">Name (Z &ndash; A)</option>
+                    <option value="cgpa-desc">CGPA (High &ndash; Low)</option>
+                    <option value="cgpa-asc">CGPA (Low &ndash; High)</option>
+                    <option value="attendance-desc">
+                      Attendance (High &ndash; Low)
+                    </option>
+                    <option value="attendance-asc">
+                      Attendance (Low &ndash; High)
+                    </option>
+                    <option value="batch-desc">Batch (Newest First)</option>
+                    <option value="batch-asc">Batch (Oldest First)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="status-quick-pills" id="status-quick-pills" role="group" aria-label="Quick status filters">
+                <button type="button" class="status-filter-pill active" data-status-pill="">
+                  All
+                </button>
+                <button type="button" class="status-filter-pill" data-status-pill="Active">
+                  Active
+                </button>
+                <button type="button" class="status-filter-pill" data-status-pill="On Leave">
+                  On Leave
+                </button>
+                <button type="button" class="status-filter-pill" data-status-pill="Graduated">
+                  Graduated
+                </button>
+                <button type="button" class="status-filter-pill" data-status-pill="Archived">
+                  Archived <span class="mono status-pill-count" id="archived-count-badge">0</span>
+                </button>
+              </div>
+
+              <div class="active-filter-chips" id="active-filter-chips" hidden>
+                <!-- Active filter chips rendered dynamically -->
+              </div>
+
+              <div class="filter-meta-row">
+                <div class="results-summary">
+                  <span id="directory-count-text" class="mono">
+                    Showing 0 of 0 students
+                  </span>
+                  <span
+                    class="active-filter-pill"
+                    id="active-filter-pill"
+                    hidden
+                  >
+                    <span id="active-filter-count">0</span> active
+                  </span>
+                </div>
+
+                <div class="filter-actions">
+                  <button
+                    type="button"
+                    class="btn-ghost-sm"
+                    id="clear-filters-btn"
+                  >
+                    Reset Filters
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary-sm"
+                    id="export-csv-btn"
+                    title="Download Excel (CSV) of Student List"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                    Download Excel (CSV)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="surface-card table-card" id="directory-table-wrapper">
+              <div class="table-responsive">
+                <table class="data-table" id="students-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="th-check">
+                        <input
+                          type="checkbox"
+                          class="custom-checkbox"
+                          id="select-all-checkbox"
+                          aria-label="Select all visible students"
+                        />
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-header-btn" data-sort-col="name">
+                          <span>Student</span>
+                          <span class="sort-indicator" aria-hidden="true">⇅</span>
+                        </button>
+                      </th>
+                      <th scope="col">Roll No / Sem</th>
+                      <th scope="col">
+                        <button type="button" class="sort-header-btn" data-sort-col="batch">
+                          <span>Branch &amp; Batch</span>
+                          <span class="sort-indicator" aria-hidden="true">⇅</span>
+                        </button>
+                      </th>
+                      <th scope="col">Phone</th>
+                      <th scope="col">
+                        <button type="button" class="sort-header-btn" data-sort-col="cgpa">
+                          <span>CGPA</span>
+                          <span class="sort-indicator" aria-hidden="true">⇅</span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-header-btn" data-sort-col="attendance">
+                          <span>Attendance</span>
+                          <span class="sort-indicator" aria-hidden="true">⇅</span>
+                        </button>
+                      </th>
+                      <th scope="col">Fees</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="th-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="students-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Card Grid View -->
+            <div
+              class="students-card-grid"
+              id="students-card-grid"
+              hidden
+            >
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Table / Grid Pagination Footer -->
+            <div class="surface-card pagination-bar" id="directory-pagination" hidden>
+              <div class="pagination-left">
+                <span class="mono pagination-range-text" id="pagination-range-text">
+                  Showing 0–0 of 0 students
+                </span>
+                <label class="pagination-size-wrap" for="pagination-size-select">
+                  <span>Rows:</span>
+                  <select id="pagination-size-select" class="pagination-size-select mono">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+              </div>
+              <div class="pagination-controls">
+                <button type="button" class="btn-secondary-sm pagination-nav-btn" id="pagination-prev-btn">
+                  Previous
+                </button>
+                <div class="pagination-pages" id="pagination-pages">
+                  <!-- Populated dynamically -->
+                </div>
+                <button type="button" class="btn-secondary-sm pagination-nav-btn" id="pagination-next-btn">
+                  Next
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="surface-card empty-state" id="directory-empty" hidden>
+              <div class="empty-illustration" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                  <path d="M8 11h6" />
+                </svg>
+              </div>
+              <h3>No students found</h3>
+              <p>
+                Try changing your search text or clearing the filters above.
+              </p>
+              <div class="empty-actions">
+                <button
+                  type="button"
+                  class="btn-secondary-sm"
+                  id="empty-clear-btn"
+                >
+                  Reset Filters
+                </button>
+                <button
+                  type="button"
+                  class="btn-primary-cta btn-sm"
+                  id="empty-enroll-btn"
+                >
+                  + Add Student
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: DAILY ATTENDANCE -->
+          <section
+            class="view-section"
+            id="view-attendance"
+            aria-label="Daily Attendance"
+            hidden
+          >
+            <div class="surface-card filter-toolbar">
+              <div class="section-top-row">
+                <div>
+                  <h2 class="card-title">Daily Class Attendance</h2>
+                  <p class="card-subtitle">
+                    Select any date and mark Present, Absent, Late, or Excused (Present + Late count toward attendance %)
+                  </p>
+                </div>
+                <div class="attendance-top-actions">
+                  <span class="pill pill-indigo mono" id="attendance-date-badge">
+                    Today
+                  </span>
+                  <button
+                    type="button"
+                    class="btn-primary-cta btn-sm"
+                    id="attendance-mark-all-btn"
+                  >
+                    Mark All Present
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-controls filter-controls-4">
+                <div class="filter-field">
+                  <label for="att-date-picker">Select Date</label>
+                  <input type="date" id="att-date-picker" class="mono" />
+                </div>
+
+                <div class="filter-field">
+                  <label for="att-filter-branch">Branch</label>
+                  <select id="att-filter-branch">
+                    <option value="">All Branches</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical Engineering">
+                      Electrical Engineering
+                    </option>
+                    <option value="Mechanical Engineering">
+                      Mechanical Engineering
+                    </option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Electronics">Electronics</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="att-filter-batch">Batch</label>
+                  <input
+                    type="text"
+                    id="att-filter-batch"
+                    placeholder="e.g. 2022-2026"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="filter-field attendance-summary-field">
+                  <label>Date Summary</label>
+                  <div class="attendance-tally" id="attendance-tally">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card table-card">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Student</th>
+                      <th scope="col">Roll No</th>
+                      <th scope="col">Branch &amp; Sem</th>
+                      <th scope="col">Overall Attendance</th>
+                      <th scope="col" class="th-actions">Mark Attendance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <article class="surface-card" id="attendance-daywise-register-card">
+              <header class="card-header">
+                <div>
+                  <h2 class="card-title">Day-Wise Attendance Register (All Students)</h2>
+                  <p class="card-subtitle">
+                    Date-by-date marks (<span class="mono">P</span> Present, <span class="mono">L</span> Late, <span class="mono">A</span> Absent, <span class="mono">E</span> Excused) and cumulative attendance breakdown per student
+                  </p>
+                </div>
+                <span class="pill pill-cyan mono" id="attendance-register-scope">Staff View</span>
+              </header>
+
+              <div class="att-register-locked" id="attendance-register-locked" hidden>
+                <div class="rbac-notice-text">
+                  <span>Day-wise attendance registers for individual students are protected. Sign in as Teacher or Admin to view full daily records.</span>
+                </div>
+                <button type="button" class="btn-primary-cta btn-sm" data-open-auth="true">
+                  Staff Sign In
+                </button>
+              </div>
+
+              <div class="table-responsive" id="attendance-register-table-wrap">
+                <table class="data-table compact-table att-register-table">
+                  <thead id="attendance-register-head">
+                    <!-- Populated dynamically -->
+                  </thead>
+                  <tbody id="attendance-register-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- VIEW 4: FEE RECORDS -->
+          <section
+            class="view-section"
+            id="view-fees"
+            aria-label="Fee Records"
+            hidden
+          >
+            <div class="kpi-grid kpi-grid-3" id="fee-summary-cards">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="surface-card filter-toolbar">
+              <div class="filter-controls filter-controls-4">
+                <div class="filter-field">
+                  <label for="fee-filter-branch">Branch</label>
+                  <select id="fee-filter-branch">
+                    <option value="">All Branches</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Electrical Engineering">
+                      Electrical Engineering
+                    </option>
+                    <option value="Mechanical Engineering">
+                      Mechanical Engineering
+                    </option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Electronics">Electronics</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="fee-filter-status">Fee Status</label>
+                  <select id="fee-filter-status">
+                    <option value="">All Fee Statuses</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Partial">Partial</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="fee-filter-semester">Semester</label>
+                  <select id="fee-filter-semester">
+                    <option value="">All Semesters</option>
+                    <option value="Sem 1">Sem 1</option>
+                    <option value="Sem 2">Sem 2</option>
+                    <option value="Sem 3">Sem 3</option>
+                    <option value="Sem 4">Sem 4</option>
+                    <option value="Sem 5">Sem 5</option>
+                    <option value="Sem 6">Sem 6</option>
+                    <option value="Sem 7">Sem 7</option>
+                    <option value="Sem 8">Sem 8</option>
+                  </select>
+                </div>
+
+                <div class="filter-field filter-reset-col">
+                  <label>&nbsp;</label>
+                  <button
+                    type="button"
+                    class="btn-secondary-sm"
+                    id="fee-reset-filters-btn"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card table-card">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Student</th>
+                      <th scope="col">Roll No</th>
+                      <th scope="col">Branch &amp; Sem</th>
+                      <th scope="col">Fee Breakdown</th>
+                      <th scope="col">Fee Status</th>
+                      <th scope="col" class="th-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fee-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 5: DEPARTMENT SUMMARY -->
+          <section
+            class="view-section"
+            id="view-departments"
+            aria-label="Department Summary"
+            hidden
+          >
+            <div class="analytics-header-strip surface-card">
+              <div>
+                <h2 class="card-title">Department &amp; Batch Summary</h2>
+                <p class="card-subtitle">
+                  Total students, average attendance, CGPA, and pending fees across each department
+                </p>
+              </div>
+              <div class="analytics-header-actions">
+                <button
+                  type="button"
+                  class="btn-primary-cta btn-sm"
+                  id="open-add-branch-btn"
+                >
+                  + Add New Branch
+                </button>
+                <button
+                  type="button"
+                  class="btn-secondary-sm"
+                  id="analytics-export-btn"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" x2="12" y1="15" y2="3" />
+                  </svg>
+                  Download Excel (CSV)
+                </button>
+              </div>
+            </div>
+
+            <article class="surface-card add-branch-panel" id="add-branch-panel" hidden>
+              <header class="card-header">
+                <div>
+                  <h3 class="card-title">Add New Branch / Department</h3>
+                  <p class="card-subtitle">
+                    New branches appear immediately across all forms, filters, and summary cards
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="btn-ghost-sm"
+                  id="cancel-add-branch-btn"
+                >
+                  Cancel
+                </button>
+              </header>
+
+              <form id="add-branch-form" class="add-branch-form" novalidate>
+                <div class="add-branch-grid">
+                  <div class="form-group">
+                    <label for="branch-name-input">
+                      Branch Name <span class="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="branch-name-input"
+                      placeholder="e.g. Artificial Intelligence"
+                      maxlength="40"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="branch-code-input">
+                      Short Code <span class="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="branch-code-input"
+                      class="mono"
+                      placeholder="e.g. AI"
+                      maxlength="5"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label>Accent Color</label>
+                    <div
+                      class="color-swatch-row"
+                      id="branch-color-swatches"
+                      role="radiogroup"
+                      aria-label="Branch Accent Color"
+                    >
+                      <button type="button" class="color-swatch active" data-branch-color="indigo" style="--swatch:#6366F1;" aria-label="Indigo" aria-checked="true"></button>
+                      <button type="button" class="color-swatch" data-branch-color="cyan" style="--swatch:#06B6D4;" aria-label="Cyan" aria-checked="false"></button>
+                      <button type="button" class="color-swatch" data-branch-color="emerald" style="--swatch:#10B981;" aria-label="Emerald" aria-checked="false"></button>
+                      <button type="button" class="color-swatch" data-branch-color="amber" style="--swatch:#F59E0B;" aria-label="Amber" aria-checked="false"></button>
+                      <button type="button" class="color-swatch" data-branch-color="pink" style="--swatch:#EC4899;" aria-label="Rose Pink" aria-checked="false"></button>
+                      <button type="button" class="color-swatch" data-branch-color="rose" style="--swatch:#F43F5E;" aria-label="Crimson" aria-checked="false"></button>
+                    </div>
+                  </div>
+
+                  <div class="add-branch-submit-col">
+                    <button type="submit" class="btn-primary-cta btn-sm">
+                      Save Branch
+                    </button>
+                  </div>
+                </div>
+                <span class="field-hint" id="branch-form-hint" aria-live="polite"></span>
+              </form>
+            </article>
+
+            <article class="surface-card">
+              <header class="card-header">
+                <div>
+                  <h2 class="card-title">Department Breakdown</h2>
+                  <p class="card-subtitle" id="dept-matrix-subtitle">
+                    Overview of all college departments
+                  </p>
+                </div>
+              </header>
+              <div class="table-responsive">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Department</th>
+                      <th scope="col">Total Students</th>
+                      <th scope="col">Avg CGPA</th>
+                      <th scope="col">Avg Attendance</th>
+                      <th scope="col">Pending Fees</th>
+                      <th scope="col">Top Student</th>
+                      <th scope="col" class="th-actions" id="dept-matrix-action-th" hidden>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analytics-branch-matrix">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Student Status Breakdown</h2>
+                    <p class="card-subtitle">
+                      Active, On Leave, and Graduated students
+                    </p>
+                  </div>
+                </header>
+                <div class="donut-widget" id="analytics-status-donut">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Result &amp; Attendance Bands</h2>
+                    <p class="card-subtitle">
+                      CGPA divisions and attendance brackets
+                    </p>
+                  </div>
+                </header>
+                <div class="tiers-widget" id="analytics-tiers">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Batch Summary</h2>
+                    <p class="card-subtitle">
+                      Student count, attendance, and pending fees by batch
+                    </p>
+                  </div>
+                </header>
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Students</th>
+                        <th scope="col">Avg CGPA</th>
+                        <th scope="col">Avg Attendance</th>
+                        <th scope="col">Pending Fees</th>
+                      </tr>
+                    </thead>
+                    <tbody id="department-batch-matrix">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Students by Course</h2>
+                    <p class="card-subtitle">
+                      Breakdown across B.Tech, M.Tech, B.Sc, M.Sc, and PhD
+                    </p>
+                  </div>
+                </header>
+                <div class="program-split-body" id="analytics-course-split">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 6: AUDIT LOG (ADMIN ONLY) -->
+          <section
+            class="view-section"
+            id="view-audit"
+            aria-label="Staff Activity & Audit Log"
+            hidden
+          >
+            <div class="surface-card filter-toolbar">
+              <div class="section-top-row">
+                <div>
+                  <h2 class="card-title">Staff Activity &amp; Audit Log</h2>
+                  <p class="card-subtitle">
+                    Chronological record of enrollments, updates, archiving, attendance, fees, and branch changes
+                  </p>
+                </div>
+                <span class="pill pill-indigo mono" id="audit-count-pill">0 events</span>
+              </div>
+
+              <div class="filter-controls filter-controls-3">
+                <div class="filter-field">
+                  <label for="audit-search-input">Search Activity</label>
+                  <input
+                    type="search"
+                    id="audit-search-input"
+                    placeholder="Search staff name, student, or details"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="filter-field">
+                  <label for="audit-action-filter">Action Type</label>
+                  <select id="audit-action-filter">
+                    <option value="">All Actions</option>
+                    <option value="Student Enrolled">Student Enrolled</option>
+                    <option value="Record Updated">Record Updated</option>
+                    <option value="Student Archived">Student Archived</option>
+                    <option value="Student Restored">Student Restored</option>
+                    <option value="Student Permanently Deleted">Student Permanently Deleted</option>
+                    <option value="Attendance Saved">Attendance Saved</option>
+                    <option value="Fee Payment Recorded">Fee Payment Recorded</option>
+                    <option value="Branch Added">Branch Added</option>
+                    <option value="Backup Restored">Backup Restored</option>
+                    <option value="Sample Data Reset">Sample Data Reset</option>
+                  </select>
+                </div>
+
+                <div class="filter-field filter-reset-col">
+                  <button
+                    type="button"
+                    class="btn-secondary-sm"
+                    id="audit-reset-btn"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card table-card">
+              <div class="table-responsive">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time &amp; Date</th>
+                      <th scope="col">Staff Member</th>
+                      <th scope="col">Action</th>
+                      <th scope="col">Target Record</th>
+                      <th scope="col">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 6B: CAMPUS RULES, REQUIRED INFO & DISCIPLINE -->
+          <section
+            class="view-section"
+            id="view-rules"
+            aria-label="Campus Rules & Discipline"
+            hidden
+          >
+            <div class="analytics-header-strip surface-card">
+              <div>
+                <div class="modal-kicker" id="rules-college-kicker">Academic Policy &amp; Discipline</div>
+                <h2 class="card-title">Campus Rules, Required Information &amp; Guidelines</h2>
+                <p class="card-subtitle">
+                  Official attendance threshold, student documentation requirements, and campus discipline standards
+                </p>
+              </div>
+              <div class="analytics-header-actions">
+                <button
+                  type="button"
+                  class="btn-primary-cta btn-sm"
+                  id="toggle-add-rule-btn"
+                  hidden
+                >
+                  + Add Rule
+                </button>
+              </div>
+            </div>
+
+            <article class="surface-card add-branch-panel" id="add-rule-panel" hidden>
+              <header class="card-header">
+                <div>
+                  <h2 class="card-title">Add Campus Rule / Discipline Guideline</h2>
+                  <p class="card-subtitle">Published immediately to Faculty and Student portals for your college</p>
+                </div>
+                <button type="button" class="btn-ghost-sm" id="cancel-add-rule-btn">Close</button>
+              </header>
+              <form id="add-rule-form" class="add-branch-form" novalidate>
+                <div class="form-alert" id="rule-form-error" hidden></div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="rule-title-input">Rule Title <span class="req">*</span></label>
+                    <input type="text" id="rule-title-input" placeholder="e.g. Laboratory Safety & Attire" maxlength="80" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="rule-category-input">Category</label>
+                    <select id="rule-category-input">
+                      <option value="Attendance">Attendance</option>
+                      <option value="Discipline">Discipline</option>
+                      <option value="Academics">Academics</option>
+                      <option value="Finance">Finance</option>
+                      <option value="Documentation">Documentation</option>
+                    </select>
+                  </div>
+                  <div class="form-group form-span-2">
+                    <label for="rule-audience-input">Applies To</label>
+                    <select id="rule-audience-input">
+                      <option value="All Students & Faculty">All Students &amp; Faculty</option>
+                      <option value="Students Only">Students Only</option>
+                      <option value="Faculty Only">Faculty Only</option>
+                    </select>
+                  </div>
+                  <div class="form-group form-span-2">
+                    <label for="rule-desc-input">Guideline Details <span class="req">*</span></label>
+                    <textarea id="rule-desc-input" rows="3" placeholder="Describe the rule, required documents, or compliance action..." maxlength="360" required></textarea>
+                  </div>
+                </div>
+                <div class="settings-form-actions">
+                  <button type="submit" class="btn-primary-cta btn-sm">Save Rule</button>
+                </div>
+              </form>
+            </article>
+
+            <div class="kpi-grid" id="rules-policy-strip">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="rules-grid" id="rules-list-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- VIEW 7: SETTINGS -->
+          <section
+            class="view-section"
+            id="view-settings"
+            aria-label="Application Settings"
+            hidden
+          >
+            <div class="settings-grid">
+              <article class="surface-card settings-card" id="settings-appearance-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Appearance &amp; Display</h2>
+                    <p class="card-subtitle">
+                      Switch color theme, table row spacing, and directory layout preferences
+                    </p>
+                  </div>
+                  <span class="pill pill-indigo mono" id="settings-theme-badge">Dark Mode</span>
+                </header>
+
+                <div class="settings-group">
+                  <div class="settings-label-block">
+                    <div class="settings-item-title">Color Theme</div>
+                    <div class="settings-item-desc">Saved automatically in your browser for future visits</div>
+                  </div>
+                  <div
+                    class="theme-cards-row"
+                    id="theme-toggle-btn"
+                    role="group"
+                    aria-label="Color theme"
+                  >
+                    <button
+                      type="button"
+                      class="theme-card-opt"
+                      data-theme-opt="light"
+                      aria-pressed="false"
+                    >
+                      <span class="theme-preview-swatch is-light" aria-hidden="true"></span>
+                      <span class="theme-card-meta">
+                        <strong>Light Mode</strong>
+                        <span>Porcelain Prism</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-card-opt active"
+                      data-theme-opt="dark"
+                      aria-pressed="true"
+                    >
+                      <span class="theme-preview-swatch is-dark" aria-hidden="true"></span>
+                      <span class="theme-card-meta">
+                        <strong>Dark Mode</strong>
+                        <span>Obsidian Aurora</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="settings-directory-prefs" id="settings-directory-prefs">
+                  <div class="settings-row">
+                    <div class="settings-label-block">
+                      <label for="settings-compact-toggle" class="settings-item-title">Compact Table Density</label>
+                      <div class="settings-item-desc">Show more student rows per screen with tighter padding</div>
+                    </div>
+                    <label class="switch-control">
+                      <input type="checkbox" id="settings-compact-toggle" />
+                      <span class="switch-slider" aria-hidden="true"></span>
+                    </label>
+                  </div>
+
+                  <div class="settings-row">
+                    <div class="settings-label-block">
+                      <label for="settings-default-view" class="settings-item-title">Default Student List Layout</label>
+                      <div class="settings-item-desc">Choose Table or Card Grid view when browsing students</div>
+                    </div>
+                    <select id="settings-default-view" class="settings-select">
+                      <option value="table">Table View</option>
+                      <option value="cards">Card Grid</option>
+                    </select>
+                  </div>
+
+                  <div class="settings-row">
+                    <div class="settings-label-block">
+                      <label for="settings-page-size" class="settings-item-title">Students Per Page</label>
+                      <div class="settings-item-desc">Default pagination size for All Students directory</div>
+                    </div>
+                    <select id="settings-page-size" class="settings-select mono">
+                      <option value="10">10 rows</option>
+                      <option value="25">25 rows</option>
+                      <option value="50">50 rows</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-row" id="settings-account-row">
+                  <div class="settings-label-block">
+                    <div class="settings-item-title">Active Portal Session</div>
+                    <div class="settings-item-desc" id="settings-account-info">Not signed in</div>
+                  </div>
+                  <span class="pill pill-indigo mono" id="settings-account-badge">Guest</span>
+                </div>
+              </article>
+
+              <article class="surface-card settings-card" id="settings-inst-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Institution &amp; Academic Rules</h2>
+                    <p class="card-subtitle">
+                      Configure campus branding, attendance threshold, and default semester fee
+                    </p>
+                  </div>
+                  <span class="pill pill-emerald" id="settings-inst-role-badge">Admin Editable</span>
+                </header>
+
+                <div class="drawer-role-note" id="settings-inst-notice" hidden>
+                  Only Admins can modify institution rules. Sign in as Admin to edit these values.
+                </div>
+                <div class="form-alert" id="settings-inst-error" hidden></div>
+
+                <form id="settings-institution-form" class="settings-form" novalidate>
+                  <div class="form-grid-2">
+                    <div class="form-group form-span-2">
+                      <label for="setting-campus-name">Institution / College Name</label>
+                      <input
+                        type="text"
+                        id="setting-campus-name"
+                        placeholder="e.g. CampusCore Institute of Technology"
+                        maxlength="70"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="setting-academic-year">Academic Session</label>
+                      <input
+                        type="text"
+                        id="setting-academic-year"
+                        class="mono"
+                        placeholder="e.g. 2026–27"
+                        maxlength="16"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="setting-min-attendance">Min Attendance Threshold (%)</label>
+                      <input
+                        type="number"
+                        id="setting-min-attendance"
+                        class="mono"
+                        min="50"
+                        max="95"
+                        step="1"
+                        required
+                      />
+                    </div>
+                    <div class="form-group form-span-2">
+                      <label for="setting-default-fee">Default Semester Fee (&#8377;)</label>
+                      <input
+                        type="number"
+                        id="setting-default-fee"
+                        class="mono"
+                        min="1000"
+                        max="1000000"
+                        step="500"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="settings-form-actions">
+                    <button type="button" class="btn-secondary-sm" id="settings-reset-btn">
+                      Restore Defaults
+                    </button>
+                    <button type="submit" class="btn-primary-cta btn-sm" id="settings-save-inst-btn">
+                      Save Settings
+                    </button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="surface-card settings-card settings-card-full" id="settings-data-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Data Backup &amp; Campus Maintenance</h2>
+                    <p class="card-subtitle">
+                      Download Excel (CSV) spreadsheets or import Excel / JSON backups (Admin access)
+                    </p>
+                  </div>
+                  <span class="pill pill-cyan mono" id="settings-session-summary">Guest Mode</span>
+                </header>
+                <div class="settings-data-actions">
+                  <button type="button" class="btn-secondary-sm" id="settings-export-csv-btn">
+                    Download All Students (CSV)
+                  </button>
+                  <button type="button" class="btn-secondary-sm" id="settings-json-btn">
+                    Import Excel / JSON Backup
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 8: SEPARATE ADMIN CONSOLE -->
+          <section
+            class="view-section"
+            id="view-admin-panel"
+            aria-label="Admin Console"
+            hidden
+          >
+            <div class="analytics-header-strip surface-card">
+              <div>
+                <div class="modal-kicker">Administration Workspace <span class="pill pill-indigo mono" id="admin-college-code-pill" style="margin-left:6px; vertical-align:middle;">CODE</span></div>
+                <h2 class="card-title" id="admin-console-campus-title">CampusCore Administration Console</h2>
+                <p class="card-subtitle">
+                  Admissions, Excel/JSON bulk data import, fee collection approvals, branch setup, and portal accounts
+                </p>
+              </div>
+              <div class="analytics-header-actions">
+                <button type="button" class="btn-primary-cta btn-sm" id="admin-quick-enroll-btn">
+                  + Add Student
+                </button>
+                <button type="button" class="btn-secondary-sm" id="admin-quick-import-btn">
+                  Import Excel / JSON
+                </button>
+                <button type="button" class="btn-secondary-sm" id="admin-quick-notice-btn">
+                  + Post Notice
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="admin-panel-kpis">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Batch Lifecycle Controls</h2>
+                    <p class="card-subtitle">
+                      Inspect any admission batch, mark alumni, archive, or delete an entire batch
+                    </p>
+                  </div>
+                  <span class="pill pill-indigo mono" id="admin-batch-count-pill">0 Batches</span>
+                </header>
+                <div class="admin-batch-controls">
+                  <div class="form-group">
+                    <label for="admin-batch-select">Select Academic Batch</label>
+                    <select id="admin-batch-select">
+                      <option value="">No batches available</option>
+                    </select>
+                  </div>
+                  <div class="admin-batch-meta" id="admin-batch-meta">
+                    Select a batch above to view student counts, attendance &amp; fee dues.
+                  </div>
+                  <div class="admin-batch-actions">
+                    <button type="button" class="btn-secondary-sm" id="admin-batch-view-btn">
+                      Open in All Students
+                    </button>
+                    <button type="button" class="btn-secondary-sm" id="admin-batch-graduate-btn">
+                      Mark Graduated
+                    </button>
+                    <button type="button" class="btn-secondary-sm" id="admin-batch-archive-btn">
+                      Archive Batch
+                    </button>
+                    <button type="button" class="btn-danger-sm" id="admin-batch-delete-btn">
+                      Delete Batch Permanently
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Department &amp; Branch Controls</h2>
+                    <p class="card-subtitle">
+                      Add new engineering branches or remove obsolete ones with warning confirmation
+                    </p>
+                  </div>
+                  <button type="button" class="btn-secondary-sm" id="admin-open-add-branch-btn">
+                    + Add Branch
+                  </button>
+                </header>
+                <div class="admin-branches-list" id="admin-branches-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Pending Fee Follow-Up</h2>
+                    <p class="card-subtitle">
+                      Students with pending or partial dues ready for payment entry
+                    </p>
+                  </div>
+                  <button type="button" class="btn-ghost-sm" data-goto-view="fees">
+                    Open Fee Records &rarr;
+                  </button>
+                </header>
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Balance Due</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="th-actions">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-pending-fees-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Registered Portal Accounts</h2>
+                    <p class="card-subtitle">
+                      Create or remove Admin, Teacher, and Student portal accounts
+                    </p>
+                  </div>
+                  <span class="pill pill-indigo mono" id="admin-accounts-count">0 Accounts</span>
+                </header>
+
+                <form id="admin-create-account-form" class="admin-create-account-form" autocomplete="off" novalidate>
+                  <div class="form-alert" id="admin-create-account-error" hidden></div>
+                  <div class="admin-account-grid">
+                    <input type="text" id="admin-account-name" placeholder="Full Name" autocomplete="off" required />
+                    <input type="email" id="admin-account-email" placeholder="Official Email" autocomplete="off" required />
+                    <div class="password-input-wrap">
+                      <input type="password" id="admin-account-password" placeholder="Password (6+)" autocomplete="new-password" required />
+                      <button type="button" class="password-toggle-btn" data-toggle-password="admin-account-password" aria-label="Show password" aria-pressed="false" title="Show password">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                    <select id="admin-account-role" aria-label="Account Role">
+                      <option value="teacher">Teacher</option>
+                      <option value="student">Student</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                    <select id="admin-account-dept" aria-label="Teacher Department"></select>
+                    <input type="text" id="admin-account-roll" class="mono" placeholder="Roll No (Student)" hidden />
+                    <button type="submit" class="btn-primary-cta btn-sm" id="admin-create-account-btn">
+                      + Add Account
+                    </button>
+                  </div>
+                </form>
+
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Role &amp; Scope</th>
+                        <th scope="col">Password</th>
+                        <th scope="col" class="th-actions">Manage</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-accounts-table-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 9: SEPARATE TEACHER WORKSPACE -->
+          <section
+            class="view-section"
+            id="view-teacher-panel"
+            aria-label="Teacher Workspace"
+            hidden
+          >
+            <div class="analytics-header-strip surface-card">
+              <div>
+                <div class="modal-kicker">Faculty Portal</div>
+                <h2 class="card-title" id="teacher-workspace-heading">Teacher Workspace</h2>
+                <p class="card-subtitle" id="teacher-workspace-sub">
+                  Manage today's class attendance, update CGPA metrics, and post department circulars
+                </p>
+              </div>
+              <div class="analytics-header-actions">
+                <button type="button" class="btn-primary-cta btn-sm" id="teacher-quick-notice-btn">
+                  + Post Class Notice
+                </button>
+                <button type="button" class="btn-secondary-sm" data-goto-view="attendance">
+                  Full Attendance Register &rarr;
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="teacher-panel-kpis">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Today's Class Attendance Quick Mark</h2>
+                    <p class="card-subtitle" id="teacher-today-date-label">
+                      Active students in your assigned department
+                    </p>
+                  </div>
+                  <button type="button" class="btn-secondary-sm" id="teacher-mark-all-btn">
+                    Mark Dept Present
+                  </button>
+                </header>
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Overall %</th>
+                        <th scope="col" class="th-actions">Today's Mark</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacher-today-queue-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Department Academic Roster</h2>
+                    <p class="card-subtitle">
+                      View day-wise logs and update CGPA / Attendance metrics
+                    </p>
+                  </div>
+                </header>
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">CGPA</th>
+                        <th scope="col">Att %</th>
+                        <th scope="col" class="th-actions">Tools</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacher-dept-students-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- VIEW 10: SEPARATE STUDENT PORTAL -->
+          <section
+            class="view-section"
+            id="view-student-portal"
+            aria-label="Student Portal"
+            hidden
+          >
+            <div class="surface-card student-portal-hero" id="student-portal-hero">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="kpi-grid" id="student-portal-kpis">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="dashboard-grid-2">
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">My Day-Wise Attendance Log</h2>
+                    <p class="card-subtitle" id="student-portal-att-sub">
+                      Daily Present, Late, Absent &amp; Excused summary
+                    </p>
+                  </div>
+                  <span class="pill pill-cyan mono" id="student-portal-att-badge">0%</span>
+                </header>
+                <div id="student-portal-attendance-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+
+              <article class="surface-card">
+                <header class="card-header">
+                  <div>
+                    <h2 class="card-title">Campus &amp; Department Circulars</h2>
+                    <p class="card-subtitle">
+                      Official exam schedules, fee deadlines, and campus updates
+                    </p>
+                  </div>
+                  <button type="button" class="btn-ghost-sm" data-goto-view="notices">
+                    All Notices &rarr;
+                  </button>
+                </header>
+                <div class="notices-list" id="student-portal-notices" style="grid-template-columns:1fr;">
+                  <!-- Populated dynamically -->
+                </div>
+              </article>
+            </div>
+
+            <article class="surface-card" id="student-portal-college-info">
+              <!-- Populated dynamically with Institution Rules, Academic Session & Departments -->
+            </article>
+          </section>
+        </main>
+
+        <!-- Floating Bulk Action Bar -->
+        <div
+          class="bulk-action-bar"
+          id="bulk-action-bar"
+          role="region"
+          aria-label="Bulk student actions"
+          hidden
+        >
+          <div class="bulk-info">
+            <span class="bulk-count-badge mono" id="bulk-selected-count">0</span>
+            <span class="bulk-label">selected</span>
+          </div>
+          <div class="bulk-divider" aria-hidden="true"></div>
+          <div class="bulk-actions">
+            <button
+              type="button"
+              class="btn-ghost-sm"
+              id="bulk-clear-btn"
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="bulk-export-btn"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" x2="12" y1="15" y2="3" />
+              </svg>
+              Download Excel (CSV)
+            </button>
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="bulk-restore-btn"
+              hidden
+            >
+              Restore Selected
+            </button>
+            <button
+              type="button"
+              class="btn-danger-sm"
+              id="bulk-delete-btn"
+            >
+              Archive Selected
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Student Slide-Over Drawer -->
+    <div
+      class="drawer-overlay"
+      id="student-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="student-drawer-title"
+      aria-hidden="true"
+    >
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <div>
+            <span class="modal-kicker" id="student-drawer-kicker">
+              New Student
+            </span>
+            <h2 class="modal-title" id="student-drawer-title">
+              Add Student
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-student-drawer"
+            aria-label="Close drawer"
+          >
+            &times;
+          </button>
+        </header>
+
+        <form id="student-form" class="drawer-form" novalidate>
+          <div class="drawer-body">
+            <div class="form-alert" id="form-error-banner" hidden></div>
+            <div class="drawer-role-note" id="drawer-teacher-notice" hidden>
+              Teacher Access: You can update CGPA and Attendance % only. Other student details are read-only.
+            </div>
+
+            <div class="photo-upload-card" id="photo-upload-card">
+              <div class="photo-preview-circle" id="photo-preview-circle" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+              </div>
+              <div class="photo-upload-info">
+                <div class="photo-upload-title">Student Photo</div>
+                <div class="photo-upload-hint">
+                  Optional &bull; Auto-resized to 160&times;160 JPEG
+                </div>
+                <div class="photo-upload-actions">
+                  <label class="btn-secondary-sm photo-upload-btn" for="field-photo">
+                    Upload Photo
+                  </label>
+                  <input type="file" id="field-photo" accept="image/*" hidden />
+                  <button type="button" class="btn-ghost-sm" id="remove-photo-btn" hidden>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="field-name">
+                  Full Name <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="field-name"
+                  placeholder="e.g. Aarav Mehta"
+                  required
+                />
+                <span class="field-hint" id="hint-name" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-rollNo">
+                  Roll No <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="field-rollNo"
+                  class="mono"
+                  placeholder="e.g. CS2025-001"
+                  required
+                />
+                <span class="field-hint" id="hint-rollNo" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-admissionNo">
+                  Admission No <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="field-admissionNo"
+                  class="mono"
+                  placeholder="e.g. ADM-2026-001"
+                  required
+                />
+                <span class="field-hint" id="hint-admissionNo" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-email">
+                  Email <span class="req">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="field-email"
+                  placeholder="student@college.edu"
+                  required
+                />
+                <span class="field-hint" id="hint-email" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-mobile">
+                  Phone Number <span class="req">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="field-mobile"
+                  class="mono"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="10-digit number"
+                  required
+                />
+                <span class="field-hint" id="hint-mobile" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-branch">
+                  Branch <span class="req">*</span>
+                </label>
+                <select id="field-branch" required>
+                  <option value="">Select Branch</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Electrical Engineering">
+                    Electrical Engineering
+                  </option>
+                  <option value="Mechanical Engineering">
+                    Mechanical Engineering
+                  </option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Electronics">Electronics</option>
+                </select>
+                <span class="field-hint" id="hint-branch" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-course">
+                  Course <span class="req">*</span>
+                </label>
+                <select id="field-course" required>
+                  <option value="">Select Course</option>
+                  <option value="B.Tech">B.Tech</option>
+                  <option value="M.Tech">M.Tech</option>
+                  <option value="B.Sc">B.Sc</option>
+                  <option value="M.Sc">M.Sc</option>
+                  <option value="BCA">BCA</option>
+                  <option value="MCA">MCA</option>
+                  <option value="BBA">BBA</option>
+                  <option value="PhD">PhD</option>
+                </select>
+                <span class="field-hint" id="hint-course" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-batch">
+                  Batch <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="field-batch"
+                  class="mono"
+                  placeholder="e.g. 2022-2026"
+                  required
+                />
+                <span class="field-hint" id="hint-batch" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-semester">
+                  Semester <span class="req">*</span>
+                </label>
+                <select id="field-semester" required>
+                  <option value="Sem 1">Sem 1</option>
+                  <option value="Sem 2">Sem 2</option>
+                  <option value="Sem 3">Sem 3</option>
+                  <option value="Sem 4">Sem 4</option>
+                  <option value="Sem 5">Sem 5</option>
+                  <option value="Sem 6">Sem 6</option>
+                  <option value="Sem 7">Sem 7</option>
+                  <option value="Sem 8">Sem 8</option>
+                </select>
+                <span class="field-hint" id="hint-semester" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-cgpa">
+                  CGPA (0.0 &ndash; 10.0) <span class="req">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="field-cgpa"
+                  class="mono"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  placeholder="e.g. 8.75"
+                  required
+                />
+                <span class="field-hint" id="hint-cgpa" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-attendance">
+                  Attendance % (0 &ndash; 100) <span class="req">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="field-attendance"
+                  class="mono"
+                  min="0"
+                  max="100"
+                  step="1"
+                  placeholder="e.g. 92"
+                  required
+                />
+                <span class="field-hint" id="hint-attendance" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-feeStatus">
+                  Fee Status <span class="req">*</span>
+                </label>
+                <select id="field-feeStatus" required>
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Partial">Partial</option>
+                </select>
+                <span class="field-hint" id="hint-feeStatus" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-status">
+                  Student Status <span class="req">*</span>
+                </label>
+                <select id="field-status" required>
+                  <option value="Active">Active</option>
+                  <option value="On Leave">On Leave</option>
+                  <option value="Graduated">Graduated</option>
+                </select>
+                <span class="field-hint" id="hint-status" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="drawer-section-divider">
+              <span>Personal &amp; Residential Details</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="field-dob">Date of Birth</label>
+                <input type="date" id="field-dob" class="mono" />
+              </div>
+
+              <div class="form-group">
+                <label for="field-gender">Gender</label>
+                <select id="field-gender">
+                  <option value="Prefer not to say">Prefer not to say</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="field-bloodGroup">Blood Group</label>
+                <select id="field-bloodGroup">
+                  <option value="">Not specified</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="field-category">Admission Category</label>
+                <select id="field-category">
+                  <option value="General">General</option>
+                  <option value="OBC">OBC</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="EWS">EWS</option>
+                </select>
+              </div>
+
+              <div class="form-group form-span-2">
+                <label for="field-address">Residential Address</label>
+                <input
+                  type="text"
+                  id="field-address"
+                  placeholder="House/Flat no, Street, City, State"
+                  maxlength="140"
+                />
+              </div>
+            </div>
+
+            <div class="drawer-section-divider">
+              <span>Campus, Scholarship &amp; Fee Structure</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="field-admissionDate">Date of Admission</label>
+                <input type="date" id="field-admissionDate" class="mono" />
+              </div>
+
+              <div class="form-group">
+                <label for="field-hostelStatus">Residence / Hostel</label>
+                <select id="field-hostelStatus">
+                  <option value="Day Scholar">Day Scholar</option>
+                  <option value="Hostel Resident">Hostel Resident</option>
+                  <option value="PG / Off-Campus">PG / Off-Campus</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="field-scholarship">Scholarship / Aid</label>
+                <select id="field-scholarship">
+                  <option value="None">None</option>
+                  <option value="Merit Scholarship">Merit Scholarship</option>
+                  <option value="Govt / Post-Matric">Govt / Post-Matric</option>
+                  <option value="AICTE Pragati / Saksham">AICTE Pragati / Saksham</option>
+                  <option value="EWS Fee Waiver">EWS Fee Waiver</option>
+                  <option value="Sports Quota">Sports Quota</option>
+                  <option value="Financial Aid">Financial Aid</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="field-backlogs">Active Backlogs</label>
+                <input
+                  type="number"
+                  id="field-backlogs"
+                  class="mono"
+                  min="0"
+                  max="20"
+                  step="1"
+                  placeholder="0"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="field-totalFee">Semester Fee (&#8377;)</label>
+                <input
+                  type="number"
+                  id="field-totalFee"
+                  class="mono"
+                  min="1000"
+                  max="1000000"
+                  step="500"
+                  placeholder="85000"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="field-remarks">Faculty / Admin Remarks</label>
+                <input
+                  type="text"
+                  id="field-remarks"
+                  placeholder="Club roles, achievements, or notes"
+                  maxlength="120"
+                />
+              </div>
+            </div>
+
+            <div class="drawer-section-divider">
+              <span>Guardian &amp; Emergency Contact</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="field-guardianName">
+                  Guardian Name <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="field-guardianName"
+                  placeholder="e.g. Rajesh Sharma"
+                  required
+                />
+                <span class="field-hint" id="hint-guardianName" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="field-guardianRelation">
+                  Relation <span class="req">*</span>
+                </label>
+                <select id="field-guardianRelation" required>
+                  <option value="Father">Father</option>
+                  <option value="Mother">Mother</option>
+                  <option value="Guardian">Other</option>
+                </select>
+                <span class="field-hint" id="hint-guardianRelation" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group form-span-2">
+                <label for="field-guardianPhone">
+                  Emergency / Guardian Phone <span class="req">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="field-guardianPhone"
+                  class="mono"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="10-digit emergency number"
+                  required
+                />
+                <span class="field-hint" id="hint-guardianPhone" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="drawer-footer">
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="cancel-student-drawer"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-cta" id="submit-student-btn">
+              Add Student
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Printable Student Summary / ID Card Modal -->
+    <div
+      class="modal-overlay"
+      id="detail-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-name"
+      hidden
+    >
+      <div class="modal-card modal-lg glass-modal" id="printable-student-card">
+        <header class="modal-header">
+          <div class="detail-header-identity" id="detail-modal-header">
+            <!-- Populated dynamically -->
+          </div>
+          <button
+            type="button"
+            class="icon-btn no-print"
+            id="close-detail-modal"
+            aria-label="Close student details"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="modal-body" id="detail-modal-body">
+          <!-- Populated dynamically -->
+        </div>
+        <footer class="modal-footer no-print">
+          <button type="button" class="btn-danger-sm" id="detail-delete-btn">
+            Archive Student
+          </button>
+          <div class="modal-footer-right">
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="detail-restore-btn"
+              hidden
+            >
+              Restore Student
+            </button>
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="detail-print-btn"
+              title="Print this student's summary sheet"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect width="12" height="8" x="6" y="14" />
+              </svg>
+              Print Student Record
+            </button>
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="detail-close-btn"
+            >
+              Close
+            </button>
+            <button type="button" class="btn-primary-cta" id="detail-edit-btn">
+              Edit Details
+            </button>
+            <button type="button" class="btn-primary-cta" id="detail-auth-btn" hidden>
+              Staff Sign In
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div
+      class="modal-overlay"
+      id="confirm-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-sm glass-modal">
+        <header class="modal-header">
+          <div class="confirm-title-wrap">
+            <span class="confirm-icon-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+            </span>
+            <h2 class="modal-title" id="confirm-modal-title">Confirm Action</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-confirm-modal"
+            aria-label="Close dialog"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="modal-body">
+          <div class="confirm-target-card" id="confirm-student-target" hidden>
+            <div class="confirm-target-name" id="confirm-target-name"></div>
+            <div class="confirm-target-roll mono" id="confirm-target-roll"></div>
+          </div>
+          <p class="confirm-message" id="confirm-modal-message"></p>
+        </div>
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary-sm"
+            id="confirm-cancel-btn"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn-danger-solid"
+            id="confirm-accept-btn"
+          >
+            Confirm
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Backup & Restore Modal -->
+    <div
+      class="modal-overlay"
+      id="json-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="json-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <span class="modal-kicker">Records Backup</span>
+            <h2 class="modal-title" id="json-modal-title">
+              Backup &amp; Restore Students
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-json-modal"
+            aria-label="Close backup dialog"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="modal-body json-modal-body">
+          <section class="json-section">
+            <div class="json-section-head">
+              <div>
+                <h3 class="json-section-title">Save Backup File (JSON)</h3>
+                <p class="card-subtitle">
+                  Download a copy of all student records to your computer.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn-primary-cta btn-sm"
+                id="json-backup-btn"
+              >
+                Save Backup
+              </button>
+            </div>
+          </section>
+
+          <section class="json-section">
+            <h3 class="json-section-title">Import / Restore from Excel, CSV, or JSON</h3>
+            <p class="card-subtitle" style="margin-bottom: 12px;">
+              Upload a saved <code>.xlsx</code> Excel workbook, <code>.csv</code> spreadsheet, or <code>.json</code> file.
+            </p>
+
+            <div class="json-mode-group" role="radiogroup" aria-label="Import mode">
+              <label class="json-mode-option">
+                <input type="radio" name="json-import-mode" value="replace" checked />
+                <span>Replace current list</span>
+              </label>
+              <label class="json-mode-option">
+                <input type="radio" name="json-import-mode" value="merge" />
+                <span>Add new students only</span>
+              </label>
+            </div>
+
+            <label class="json-dropzone" for="json-file-input">
+              <input
+                type="file"
+                id="json-file-input"
+                accept=".json,.csv,.xlsx,.xls,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+              />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              <span id="json-file-label">Choose .xlsx, .csv, or .json file…</span>
+            </label>
+
+            <div class="json-import-status" id="json-import-status" hidden></div>
+          </section>
+        </div>
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary-sm"
+            id="json-cancel-btn"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            class="btn-primary-cta btn-sm"
+            id="json-restore-btn"
+            disabled
+          >
+            Restore Students
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Staff Login & Registration Modal -->
+    <div
+      class="modal-overlay"
+      id="auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      hidden
+    >
+      <div class="modal-card glass-modal auth-modal-card">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">CampusCore Portal Access</div>
+            <h2 class="modal-title" id="auth-modal-title">
+              Portal Sign In &amp; Registration
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-auth-modal"
+            aria-label="Close login modal"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <div class="auth-role-picker-wrap">
+            <div class="auth-picker-label">1. Select Your Portal</div>
+            <div class="auth-role-picker" id="auth-role-picker" role="radiogroup" aria-label="Select Portal Role">
+              <button
+                type="button"
+                class="auth-role-btn active"
+                data-auth-portal="admin"
+                role="radio"
+                aria-checked="true"
+              >
+                <span class="auth-role-title">Admin</span>
+                <span class="auth-role-sub">Campus Control</span>
+              </button>
+              <button
+                type="button"
+                class="auth-role-btn"
+                data-auth-portal="teacher"
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="auth-role-title">Teacher</span>
+                <span class="auth-role-sub">Department Faculty</span>
+              </button>
+              <button
+                type="button"
+                class="auth-role-btn"
+                data-auth-portal="student"
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="auth-role-title">Student</span>
+                <span class="auth-role-sub">Academic Self-View</span>
+              </button>
+            </div>
+            <p class="auth-portal-subtitle" id="auth-portal-subtitle">
+              Sign in or register for the Admin Portal.
+            </p>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button
+              type="button"
+              class="auth-tab-btn active"
+              id="auth-tab-login"
+              role="tab"
+              aria-selected="true"
+            >
+              Portal Login
+            </button>
+            <button
+              type="button"
+              class="auth-tab-btn"
+              id="auth-tab-signup"
+              role="tab"
+              aria-selected="false"
+            >
+              Create Account
+            </button>
+          </div>
+
+          <form id="login-form" class="auth-form" autocomplete="off" novalidate>
+            <div class="form-alert" id="login-error" hidden></div>
+            <div class="auth-first-time-note" id="login-empty-note" hidden>
+              No college portal registered yet? Select <strong>Admin</strong> above and switch to <strong>Create Account</strong> to register your college.
+            </div>
+            <div class="form-group">
+              <label for="login-college-code">College Code <span class="req">*</span></label>
+              <input
+                type="text"
+                id="login-college-code"
+                class="mono text-uppercase"
+                placeholder="e.g. NIT-2026"
+                maxlength="16"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="login-email">Email Address or Roll No</label>
+              <input
+                type="text"
+                id="login-email"
+                placeholder="email@college.edu or CS2026-001"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  placeholder="Enter password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="login-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  title="Show password"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-cta auth-submit-btn">
+              Sign In
+            </button>
+          </form>
+
+          <form id="signup-form" class="auth-form" autocomplete="off" hidden novalidate>
+            <div class="form-alert" id="signup-error" hidden></div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="signup-college-code">College Code <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="signup-college-code"
+                  class="mono text-uppercase"
+                  placeholder="e.g. NIT-2026"
+                  maxlength="16"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="form-group" id="signup-college-name-group">
+                <label for="signup-college-name">College Name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="signup-college-name"
+                  placeholder="e.g. National Institute of Tech"
+                  maxlength="70"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="form-group">
+                <label for="signup-name">Full Name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="signup-name"
+                  placeholder="Enter your full name"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="form-group" id="signup-role-group" hidden>
+                <label for="signup-role">Role</label>
+                <select id="signup-role">
+                  <option value="student">Student</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="signup-email">Email Address <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="signup-email"
+                  placeholder="name@college.edu"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="signup-password">Password (6+ chars) <span class="req">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="signup-password"
+                    placeholder="Create password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="signup-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                    title="Show password"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-college-hint" id="signup-college-hint">
+              Creates a brand-new isolated portal for your college. Once an Admin exists for a College Code, new admins must be added inside Admin Console.
+            </div>
+
+            <div class="form-group" id="signup-roll-group">
+              <label for="signup-roll-no">Roll No (Optional &mdash; links your student record)</label>
+              <input
+                type="text"
+                id="signup-roll-no"
+                class="mono"
+                placeholder="e.g. CS2026-001"
+              />
+            </div>
+
+            <div class="form-group" id="signup-dept-group" hidden>
+              <label for="signup-department">Assigned Department</label>
+              <select id="signup-department">
+                <!-- Populated dynamically from branches -->
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary-cta auth-submit-btn">
+              Create Account &amp; Sign In
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Past-Date Attendance Correction Reason Modal -->
+    <div
+      class="modal-overlay"
+      id="att-correction-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="att-correction-title"
+      hidden
+    >
+      <div class="modal-card modal-sm glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Attendance Register Audit</div>
+            <h2 class="modal-title" id="att-correction-title">
+              Past-Date Attendance Correction
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-att-correction-modal"
+            aria-label="Close dialog"
+          >
+            &times;
+          </button>
+        </header>
+        <form id="att-correction-form" novalidate>
+          <div class="modal-body">
+            <div class="confirm-target-card" id="att-correction-target"></div>
+            <div class="form-alert" id="att-correction-error" hidden></div>
+            <div class="form-group">
+              <label for="att-correction-reason">
+                Correction Reason <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="att-correction-reason"
+                placeholder="e.g. Medical note submitted or roster typo fixed"
+                maxlength="140"
+                required
+              />
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="att-correction-cancel"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-cta btn-sm">
+              Save Correction
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Record Fee Payment Modal -->
+    <div
+      class="modal-overlay"
+      id="payment-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Fee Collection</div>
+            <h2 class="modal-title" id="payment-modal-title">
+              Record Fee Payment
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-payment-modal"
+            aria-label="Close payment modal"
+          >
+            &times;
+          </button>
+        </header>
+        <form id="payment-form" novalidate>
+          <div class="modal-body">
+            <div class="confirm-target-card" id="payment-student-meta"></div>
+            <div class="payment-summary-strip" id="payment-summary-strip"></div>
+            <div class="form-alert" id="payment-error" hidden></div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="payment-amount-input">
+                  Amount to Record (&#8377;) <span class="req">*</span>
+                </label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input
+                    type="number"
+                    id="payment-amount-input"
+                    class="mono"
+                    min="1"
+                    step="1"
+                    placeholder="e.g. 25000"
+                    style="flex:1;"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="btn-secondary-sm"
+                    id="payment-full-btn"
+                    title="Fill remaining balance"
+                  >
+                    Full Due
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="payment-mode-select">
+                  Payment Mode <span class="req">*</span>
+                </label>
+                <select id="payment-mode-select" required>
+                  <option value="UPI">UPI</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+
+              <div class="form-group form-span-2">
+                <label for="payment-note-input">Remarks (Optional)</label>
+                <input
+                  type="text"
+                  id="payment-note-input"
+                  placeholder="e.g. Semester 6 tuition installment"
+                  maxlength="100"
+                />
+              </div>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="payment-cancel-btn"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-cta btn-sm">
+              Save Payment &amp; Generate Receipt
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Printable Fee Receipt Modal -->
+    <div
+      class="modal-overlay"
+      id="receipt-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="receipt-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal" id="printable-fee-receipt">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">CampusCore Official Fee Receipt</div>
+            <h2 class="modal-title" id="receipt-modal-title">
+              Fee Payment Receipt
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn no-print"
+            id="close-receipt-modal"
+            aria-label="Close receipt modal"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="modal-body" id="receipt-modal-body">
+          <!-- Populated dynamically -->
+        </div>
+        <footer class="modal-footer no-print">
+          <button
+            type="button"
+            class="btn-secondary-sm"
+            id="receipt-close-btn"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            class="btn-primary-cta btn-sm"
+            id="receipt-print-btn"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect width="12" height="8" x="6" y="14" />
+            </svg>
+            Print Receipt
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Post Campus Notice Modal -->
+    <div
+      class="modal-overlay"
+      id="notice-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notice-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Campus Circular</div>
+            <h2 class="modal-title" id="notice-modal-title">
+              Post Campus Notice
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-notice-modal"
+            aria-label="Close notice modal"
+          >
+            &times;
+          </button>
+        </header>
+        <form id="notice-form" novalidate>
+          <div class="modal-body">
+            <div class="form-alert" id="notice-error" hidden></div>
+
+            <div class="form-grid-2">
+              <div class="form-group form-span-2">
+                <label for="notice-title-input">
+                  Notice Title <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="notice-title-input"
+                  placeholder="e.g. Semester Exam Timetable Published"
+                  maxlength="90"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="notice-audience-select">Target Audience</label>
+                <select id="notice-audience-select">
+                  <option value="All Campus">All Campus</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="notice-priority-select">Priority</label>
+                <select id="notice-priority-select">
+                  <option value="Normal">Normal</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+
+              <div class="form-group form-span-2">
+                <label for="notice-date-input">Notice Date</label>
+                <input type="date" id="notice-date-input" class="mono" required />
+              </div>
+
+              <div class="form-group form-span-2">
+                <label for="notice-body-input">Announcement Details</label>
+                <input
+                  type="text"
+                  id="notice-body-input"
+                  placeholder="Short description, venue, or deadline note"
+                  maxlength="220"
+                />
+              </div>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button
+              type="button"
+              class="btn-secondary-sm"
+              id="notice-cancel-btn"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-cta btn-sm">
+              Publish Notice
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Student Day-Wise Attendance History Modal -->
+    <div
+      class="modal-overlay"
+      id="att-history-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="att-history-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Day-Wise Attendance Register</div>
+            <h2 class="modal-title" id="att-history-title">
+              Student Attendance Log
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-att-history-modal"
+            aria-label="Close attendance history"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="modal-body" id="att-history-body">
+          <!-- Populated dynamically -->
+        </div>
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-secondary-sm"
+            id="att-history-close-btn"
+          >
+            Close
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div
+      class="toast-container"
+      id="toast-container"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <!-- Modular Vanilla ES6+ Scripts -->
+    <script defer src="js/data.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/analytics.js"></script>
+    <script defer src="js/render.js"></script>
+    <script defer src="js/app.js"></script>
+  </body>
+</html>
