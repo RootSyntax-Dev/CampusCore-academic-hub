@@ -2,7 +2,7 @@
 
 CampusCore Academic Hub is a responsive, offline-ready college and academic management portal built with HTML5, modular CSS3, and Vanilla ES6+ JavaScript. It separates institutional operations into dedicated **Admin**, **Teacher**, and **Student** portals with role-based access control, persistent `localStorage` state, date-wise attendance registers, tuition fee receipts, department analytics, campus notices, and audit logs.
 
-> **Repository:** [https://github.com/RootSyntax-Dev/CampusCore-academic-hub](https://github.com/RootSyntax-Dev/CampusCore-academic-hub)
+> **Live Preview:** [https://rootsyntax-dev.github.io/CampusCore-academic-hub/](https://rootsyntax-dev.github.io/CampusCore-academic-hub/)
 
 ---
 
