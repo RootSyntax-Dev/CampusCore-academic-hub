@@ -260,6 +260,7 @@
                   type="button"
                   class="nav-item"
                   data-view="admin-panel"
+                  title="Admin Console"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -269,11 +270,31 @@
                   <span class="nav-text">Admin Console</span>
                 </button>
               </li>
+              <li id="sidebar-nav-admin-accounts" hidden>
+                <button
+                  type="button"
+                  class="nav-item"
+                  data-view="admin-accounts"
+                  title="Portal Accounts &amp; Passwords"
+                >
+                  <span class="nav-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <span class="nav-text">Portal Accounts</span>
+                  <span class="nav-badge" id="sidebar-accounts-badge">0</span>
+                </button>
+              </li>
               <li id="sidebar-nav-teacher" hidden>
                 <button
                   type="button"
                   class="nav-item"
                   data-view="teacher-panel"
+                  title="Teacher Workspace"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -289,6 +310,7 @@
                   type="button"
                   class="nav-item"
                   data-view="student-portal"
+                  title="Student Portal"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -304,6 +326,7 @@
                   type="button"
                   class="nav-item active"
                   data-view="overview"
+                  title="Dashboard"
                   aria-current="page"
                 >
                   <span class="nav-icon" aria-hidden="true">
@@ -340,6 +363,7 @@
                   type="button"
                   class="nav-item"
                   data-view="directory"
+                  title="All Students"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -358,6 +382,7 @@
                   type="button"
                   class="nav-item"
                   data-view="attendance"
+                  title="Attendance"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -376,6 +401,7 @@
                   type="button"
                   class="nav-item"
                   data-view="fees"
+                  title="Fee Records"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -392,6 +418,7 @@
                   type="button"
                   class="nav-item"
                   data-view="departments"
+                  title="Department Summary"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -407,6 +434,7 @@
                   type="button"
                   class="nav-item"
                   data-view="audit"
+                  title="Audit Log"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -440,6 +468,7 @@
                   class="nav-item"
                   id="sidebar-nav-settings"
                   data-view="settings"
+                  title="Settings"
                 >
                   <span class="nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -605,18 +634,6 @@
                 </svg>
                 <span class="btn-label-hide-sm">Download Excel (CSV)</span>
               </button>
-              <button
-                type="button"
-                class="btn-secondary-sm"
-                id="topbar-json-btn"
-                title="Backup or restore student records"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" />
-                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                </svg>
-                <span class="btn-label-hide-sm">Backup / Restore</span>
-              </button>
             </div>
 
             <div
@@ -658,35 +675,35 @@
               </button>
             </div>
 
-            <div
-              class="auth-status-btn is-badge-only"
-              id="auth-status-btn"
-              title="Active Portal Session"
-            >
-              <span class="pill pill-amber role-chip-pill">Guest</span>
-              <span class="auth-btn-label btn-label-hide-sm">Portal Sign In</span>
+            <div class="profile-menu-wrap" id="profile-menu-wrap">
+              <button
+                type="button"
+                class="profile-trigger-btn"
+                id="auth-status-btn"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                title="Open Profile & Account Menu"
+              >
+                <span class="profile-trigger-avatar" id="profile-trigger-avatar" aria-hidden="true">G</span>
+                <span class="profile-trigger-meta">
+                  <span class="profile-trigger-name" id="profile-trigger-name">Guest</span>
+                  <span class="profile-trigger-role" id="profile-trigger-role">Portal Sign In</span>
+                </span>
+                <svg class="profile-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <div
+                class="profile-popover"
+                id="profile-popover"
+                role="menu"
+                aria-label="Profile details and account actions"
+                hidden
+              >
+                <!-- Populated dynamically for Admin, Teacher, or Student -->
+              </div>
             </div>
-
-            <button
-              type="button"
-              class="btn-secondary-sm topbar-signout-btn"
-              id="topbar-signout-btn"
-              hidden
-            >
-              Sign Out
-            </button>
-
-            <button
-              type="button"
-              class="btn-primary-cta"
-              id="enroll-student-btn"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
-              </svg>
-              <span>Add Student</span>
-            </button>
           </div>
         </header>
 
@@ -1183,6 +1200,14 @@
                   </span>
                   <button
                     type="button"
+                    class="btn-secondary-sm"
+                    id="attendance-export-btn"
+                    title="Export Attendance CSV or WhatsApp Group Summary"
+                  >
+                    Share / Export
+                  </button>
+                  <button
+                    type="button"
                     class="btn-primary-cta btn-sm"
                     id="attendance-mark-all-btn"
                   >
@@ -1340,13 +1365,23 @@
 
                 <div class="filter-field filter-reset-col">
                   <label>&nbsp;</label>
-                  <button
-                    type="button"
-                    class="btn-secondary-sm"
-                    id="fee-reset-filters-btn"
-                  >
-                    Reset Filters
-                  </button>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button
+                      type="button"
+                      class="btn-secondary-sm"
+                      id="fee-reset-filters-btn"
+                    >
+                      Reset Filters
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-primary-cta btn-sm"
+                      id="fees-export-btn"
+                      title="Export Fee Report CSV or WhatsApp Summary"
+                    >
+                      Export / Share
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1923,9 +1958,9 @@
               <article class="surface-card settings-card settings-card-full" id="settings-data-card">
                 <header class="card-header">
                   <div>
-                    <h2 class="card-title">Data Backup &amp; Campus Maintenance</h2>
+                    <h2 class="card-title">Import, Backup &amp; Campus Maintenance</h2>
                     <p class="card-subtitle">
-                      Download Excel (CSV) spreadsheets or import Excel / JSON backups (Admin access)
+                      Import Excel / JSON student records, create backups, or restore campus data (Admin access)
                     </p>
                   </div>
                   <span class="pill pill-cyan mono" id="settings-session-summary">Guest Mode</span>
@@ -1934,8 +1969,8 @@
                   <button type="button" class="btn-secondary-sm" id="settings-export-csv-btn">
                     Download All Students (CSV)
                   </button>
-                  <button type="button" class="btn-secondary-sm" id="settings-json-btn">
-                    Import Excel / JSON Backup
+                  <button type="button" class="btn-primary-cta btn-sm" id="settings-json-btn">
+                    Import Excel / JSON &amp; Backup / Restore
                   </button>
                 </div>
               </article>
@@ -1954,15 +1989,15 @@
                 <div class="modal-kicker">Administration Workspace <span class="pill pill-indigo mono" id="admin-college-code-pill" style="margin-left:6px; vertical-align:middle;">CODE</span></div>
                 <h2 class="card-title" id="admin-console-campus-title">CampusCore Administration Console</h2>
                 <p class="card-subtitle">
-                  Admissions, Excel/JSON bulk data import, fee collection approvals, branch setup, and portal accounts
+                  Admissions, fee collection approvals, branch setup, and portal accounts (Import &amp; Backup moved to Settings)
                 </p>
               </div>
               <div class="analytics-header-actions">
                 <button type="button" class="btn-primary-cta btn-sm" id="admin-quick-enroll-btn">
                   + Add Student
                 </button>
-                <button type="button" class="btn-secondary-sm" id="admin-quick-import-btn">
-                  Import Excel / JSON
+                <button type="button" class="btn-secondary-sm" data-goto-view="admin-accounts">
+                  Portal Accounts &rarr;
                 </button>
                 <button type="button" class="btn-secondary-sm" id="admin-quick-notice-btn">
                   + Post Notice
@@ -1973,6 +2008,10 @@
             <div class="kpi-grid" id="admin-panel-kpis">
               <!-- Populated dynamically -->
             </div>
+
+            <article class="surface-card" id="admin-profile-card">
+              <!-- Populated dynamically with College Administrator Details -->
+            </article>
 
             <div class="dashboard-grid-2">
               <article class="surface-card">
@@ -2030,88 +2069,138 @@
               </article>
             </div>
 
-            <div class="dashboard-grid-2">
-              <article class="surface-card">
-                <header class="card-header">
-                  <div>
-                    <h2 class="card-title">Pending Fee Follow-Up</h2>
-                    <p class="card-subtitle">
-                      Students with pending or partial dues ready for payment entry
-                    </p>
-                  </div>
-                  <button type="button" class="btn-ghost-sm" data-goto-view="fees">
-                    Open Fee Records &rarr;
-                  </button>
-                </header>
-                <div class="table-responsive">
-                  <table class="data-table compact-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Student</th>
-                        <th scope="col">Balance Due</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="th-actions">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="admin-pending-fees-body">
-                      <!-- Populated dynamically -->
-                    </tbody>
-                  </table>
+            <article class="surface-card">
+              <header class="card-header">
+                <div>
+                  <h2 class="card-title">Pending Fee Follow-Up</h2>
+                  <p class="card-subtitle">
+                    Students with pending or partial dues ready for payment entry
+                  </p>
                 </div>
-              </article>
+                <button type="button" class="btn-ghost-sm" data-goto-view="fees">
+                  Open Fee Records &rarr;
+                </button>
+              </header>
+              <div class="table-responsive">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Student</th>
+                      <th scope="col">Balance Due</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="th-actions">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-pending-fees-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </section>
 
-              <article class="surface-card">
-                <header class="card-header">
-                  <div>
-                    <h2 class="card-title">Registered Portal Accounts</h2>
-                    <p class="card-subtitle">
-                      Create or remove Admin, Teacher, and Student portal accounts
-                    </p>
-                  </div>
-                  <span class="pill pill-indigo mono" id="admin-accounts-count">0 Accounts</span>
-                </header>
+          <!-- VIEW 8B: DEDICATED PORTAL ACCOUNTS & CREDENTIALS MANAGER -->
+          <section
+            class="view-section"
+            id="view-admin-accounts"
+            aria-label="Portal Accounts"
+            hidden
+          >
+            <div class="analytics-header-strip surface-card">
+              <div>
+                <div class="modal-kicker">User Access &amp; Credential Directory</div>
+                <h2 class="card-title">Registered Portal Accounts</h2>
+                <p class="card-subtitle">
+                  Create accounts, view User IDs &amp; passwords, reset credentials, or block / unblock Admin, Teacher &amp; Student logins
+                </p>
+              </div>
+              <div class="analytics-header-actions admin-accounts-head-right">
+                <button type="button" class="btn-secondary-sm" id="admin-sync-students-btn" title="Create portal login accounts for all students missing credentials">
+                  Sync Student Logins
+                </button>
+                <span class="pill pill-indigo mono" id="admin-accounts-count">0 Accounts</span>
+              </div>
+            </div>
 
-                <form id="admin-create-account-form" class="admin-create-account-form" autocomplete="off" novalidate>
-                  <div class="form-alert" id="admin-create-account-error" hidden></div>
-                  <div class="admin-account-grid">
-                    <input type="text" id="admin-account-name" placeholder="Full Name" autocomplete="off" required />
-                    <input type="email" id="admin-account-email" placeholder="Official Email" autocomplete="off" required />
-                    <div class="password-input-wrap">
-                      <input type="password" id="admin-account-password" placeholder="Password (6+)" autocomplete="new-password" required />
-                      <button type="button" class="password-toggle-btn" data-toggle-password="admin-account-password" aria-label="Show password" aria-pressed="false" title="Show password">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                      </button>
-                    </div>
-                    <select id="admin-account-role" aria-label="Account Role">
-                      <option value="teacher">Teacher</option>
-                      <option value="student">Student</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                    <select id="admin-account-dept" aria-label="Teacher Department"></select>
-                    <input type="text" id="admin-account-roll" class="mono" placeholder="Roll No (Student)" hidden />
-                    <button type="submit" class="btn-primary-cta btn-sm" id="admin-create-account-btn">
-                      + Add Account
+            <article class="surface-card admin-accounts-create-card">
+              <header class="card-header">
+                <div>
+                  <h3 class="card-title">Add Portal Account</h3>
+                  <p class="card-subtitle">Provision a new Admin, Teacher, or Student login with User ID &amp; Password</p>
+                </div>
+              </header>
+              <form id="admin-create-account-form" class="admin-create-account-form" autocomplete="off" novalidate>
+                <div class="form-alert" id="admin-create-account-error" hidden></div>
+                <div class="admin-account-grid">
+                  <input type="text" id="admin-account-name" placeholder="Full Name" autocomplete="off" required />
+                  <input type="email" id="admin-account-email" placeholder="Official Email" autocomplete="off" required />
+                  <div class="password-input-wrap">
+                    <input type="password" id="admin-account-password" placeholder="Password (6+)" autocomplete="new-password" required />
+                    <button type="button" class="password-toggle-btn" data-toggle-password="admin-account-password" aria-label="Show password" aria-pressed="false" title="Show password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                   </div>
-                </form>
-
-                <div class="table-responsive">
-                  <table class="data-table compact-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">User</th>
-                        <th scope="col">Role &amp; Scope</th>
-                        <th scope="col">Password</th>
-                        <th scope="col" class="th-actions">Manage</th>
-                      </tr>
-                    </thead>
-                    <tbody id="admin-accounts-table-body">
-                      <!-- Populated dynamically -->
-                    </tbody>
-                  </table>
+                  <select id="admin-account-role" aria-label="Account Role">
+                    <option value="teacher">Teacher</option>
+                    <option value="student">Student</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <select id="admin-account-dept" aria-label="Teacher Department"></select>
+                  <input type="text" id="admin-account-roll" class="mono" placeholder="Roll No (Student)" hidden />
+                  <button type="submit" class="btn-primary-cta btn-sm" id="admin-create-account-btn">
+                    + Add Account
+                  </button>
                 </div>
-              </article>
-            </div>
+              </form>
+            </article>
+
+            <article class="surface-card">
+              <div class="admin-acc-role-tabs" id="admin-accounts-role-tabs" role="tablist" aria-label="Filter accounts by role">
+                <button type="button" class="admin-acc-tab-btn active" data-acc-role-tab="all" role="tab" aria-selected="true">All Accounts</button>
+                <button type="button" class="admin-acc-tab-btn" data-acc-role-tab="admin" role="tab" aria-selected="false">Admins</button>
+                <button type="button" class="admin-acc-tab-btn" data-acc-role-tab="teacher" role="tab" aria-selected="false">Teachers</button>
+                <button type="button" class="admin-acc-tab-btn" data-acc-role-tab="student" role="tab" aria-selected="false">Students</button>
+                <button type="button" class="admin-acc-tab-btn" data-acc-role-tab="blocked" role="tab" aria-selected="false">Blocked</button>
+              </div>
+
+              <div class="admin-accounts-toolbar">
+                <div class="search-wrap admin-accounts-search-wrap">
+                  <input
+                    type="search"
+                    id="admin-accounts-search"
+                    placeholder="Search by name, User ID, email, roll no, or department..."
+                    aria-label="Search registered portal accounts"
+                    autocomplete="off"
+                  />
+                </div>
+                <select id="admin-accounts-filter" aria-label="Filter accounts by role or status">
+                  <option value="all">All Roles &amp; Status</option>
+                  <option value="admin">Admins Only</option>
+                  <option value="teacher">Teachers Only</option>
+                  <option value="student">Students Only</option>
+                  <option value="blocked">Blocked Accounts</option>
+                </select>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table compact-table admin-accounts-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">User</th>
+                      <th scope="col">User ID</th>
+                      <th scope="col">Role &amp; Department</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Password</th>
+                      <th scope="col" class="th-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-accounts-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="admin-accounts-pagination" id="admin-accounts-pagination"></div>
+            </article>
           </section>
 
           <!-- VIEW 9: SEPARATE TEACHER WORKSPACE -->
@@ -2122,14 +2211,20 @@
             hidden
           >
             <div class="analytics-header-strip surface-card">
-              <div>
-                <div class="modal-kicker">Faculty Portal</div>
-                <h2 class="card-title" id="teacher-workspace-heading">Teacher Workspace</h2>
-                <p class="card-subtitle" id="teacher-workspace-sub">
-                  Manage today's class attendance, update CGPA metrics, and post department circulars
-                </p>
+              <div class="detail-header-identity">
+                <div id="teacher-workspace-avatar"></div>
+                <div>
+                  <div class="modal-kicker">Faculty Portal</div>
+                  <h2 class="card-title" id="teacher-workspace-heading">Teacher Workspace</h2>
+                  <p class="card-subtitle" id="teacher-workspace-sub">
+                    Manage today's class attendance, update CGPA metrics, and post department circulars
+                  </p>
+                </div>
               </div>
               <div class="analytics-header-actions">
+                <button type="button" class="btn-secondary-sm" id="teacher-export-btn">
+                  Share / Export Dept
+                </button>
                 <button type="button" class="btn-primary-cta btn-sm" id="teacher-quick-notice-btn">
                   + Post Class Notice
                 </button>
@@ -2939,6 +3034,10 @@
                 <span>Replace current list</span>
               </label>
               <label class="json-mode-option">
+                <input type="radio" name="json-import-mode" value="upsert" />
+                <span>Update existing &amp; add new</span>
+              </label>
+              <label class="json-mode-option">
                 <input type="radio" name="json-import-mode" value="merge" />
                 <span>Add new students only</span>
               </label>
@@ -3048,7 +3147,7 @@
             </p>
           </div>
 
-          <div class="auth-tabs" role="tablist">
+          <div class="auth-tabs auth-tabs-3" role="tablist">
             <button
               type="button"
               class="auth-tab-btn active"
@@ -3066,6 +3165,15 @@
               aria-selected="false"
             >
               Create Account
+            </button>
+            <button
+              type="button"
+              class="auth-tab-btn"
+              id="auth-tab-forgot"
+              role="tab"
+              aria-selected="false"
+            >
+              Reset Password
             </button>
           </div>
 
@@ -3097,7 +3205,12 @@
               />
             </div>
             <div class="form-group">
-              <label for="login-password">Password</label>
+              <div class="auth-pwd-label-row">
+                <label for="login-password">Password</label>
+                <button type="button" class="auth-link-btn" id="login-forgot-btn">
+                  Forgot Password?
+                </button>
+              </div>
               <div class="password-input-wrap">
                 <input
                   type="password"
@@ -3225,7 +3338,161 @@
               Create Account &amp; Sign In
             </button>
           </form>
+
+          <form id="forgot-password-form" class="auth-form" autocomplete="off" hidden novalidate>
+            <div class="form-alert" id="forgot-error" hidden></div>
+            <div class="auth-college-hint">
+              Reset your <strong>Admin</strong>, <strong>Teacher</strong>, or <strong>Student</strong> password. Your updated password will automatically replace your old password across the portal and Admin Console.
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="forgot-college-code">College Code <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="forgot-college-code"
+                  class="mono text-uppercase"
+                  placeholder="e.g. NIT-2026"
+                  maxlength="16"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="forgot-identifier">Email, Roll No, or Employee ID <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="forgot-identifier"
+                  placeholder="email@college.edu or CS2026-001"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="forgot-verify-name">Registered Full Name (Identity Verification) <span class="req">*</span></label>
+              <input
+                type="text"
+                id="forgot-verify-name"
+                placeholder="Enter your exact registered full name"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="forgot-new-password">New Password (6+ chars) <span class="req">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="forgot-new-password"
+                    placeholder="Enter new password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="forgot-new-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                    title="Show password"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="forgot-confirm-password">Confirm New Password <span class="req">*</span></label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="forgot-confirm-password"
+                    placeholder="Re-enter new password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="forgot-confirm-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                    title="Show password"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="forgot-form-actions">
+              <button type="button" class="btn-secondary-sm" id="forgot-back-login-btn">
+                Back to Login
+              </button>
+              <button type="submit" class="btn-primary-cta auth-submit-btn">
+                Reset Password
+              </button>
+            </div>
+          </form>
         </div>
+      </div>
+    </div>
+
+    <!-- Admin Reset User Password Modal -->
+    <div
+      class="modal-overlay"
+      id="admin-reset-pwd-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-reset-pwd-title"
+      hidden
+    >
+      <div class="modal-card modal-sm glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Credential Control</div>
+            <h2 class="modal-title" id="admin-reset-pwd-title">Set / Reset Account Password</h2>
+          </div>
+          <button type="button" class="icon-btn" id="close-admin-reset-pwd-modal" aria-label="Close modal">
+            &times;
+          </button>
+        </header>
+        <form id="admin-reset-pwd-form" autocomplete="off" novalidate>
+          <div class="modal-body">
+            <div class="form-alert" id="admin-reset-pwd-error" hidden></div>
+            <div class="confirm-target-box" id="admin-reset-pwd-target"></div>
+            <div class="form-group">
+              <div class="auth-pwd-label-row">
+                <label for="admin-reset-pwd-input">New Password (6+ characters) <span class="req">*</span></label>
+                <button type="button" class="auth-link-btn" id="admin-reset-pwd-gen-btn">
+                  Generate Strong Password
+                </button>
+              </div>
+              <div class="password-input-wrap">
+                <input
+                  type="text"
+                  id="admin-reset-pwd-input"
+                  placeholder="Enter new password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  data-toggle-password="admin-reset-pwd-input"
+                  aria-label="Hide password"
+                  aria-pressed="true"
+                  title="Hide password"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary-sm" id="admin-reset-pwd-cancel-btn">Cancel</button>
+            <button type="submit" class="btn-primary-cta btn-sm">Save New Password</button>
+          </footer>
+        </form>
       </div>
     </div>
 
@@ -3398,7 +3665,7 @@
       <div class="modal-card modal-md glass-modal" id="printable-fee-receipt">
         <header class="modal-header">
           <div>
-            <div class="drawer-kicker">CampusCore Official Fee Receipt</div>
+            <div class="drawer-kicker" id="receipt-college-kicker">Official Fee Receipt</div>
             <h2 class="modal-title" id="receipt-modal-title">
               Fee Payment Receipt
             </h2>
@@ -3568,6 +3835,420 @@
             Close
           </button>
         </footer>
+      </div>
+    </div>
+
+    <!-- Department-Wise Export & WhatsApp Summary Modal -->
+    <div
+      class="modal-overlay"
+      id="export-report-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker">Department Export &amp; Group Updates</div>
+            <h2 class="modal-title" id="export-modal-title">
+              Export Records &amp; WhatsApp Summary
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-export-modal"
+            aria-label="Close export modal"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="modal-body export-modal-body">
+          <div class="export-scope-grid">
+            <div class="form-group">
+              <label for="export-branch-select">Department / Branch</label>
+              <select id="export-branch-select">
+                <option value="">All Departments</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="export-batch-select">Batch</label>
+              <select id="export-batch-select">
+                <option value="">All Batches</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="export-date-input">Attendance Date</label>
+              <input type="date" id="export-date-input" class="mono" />
+            </div>
+          </div>
+
+          <div class="export-match-bar">
+            <span id="export-match-count" class="mono">0 matching student(s)</span>
+            <span id="export-scope-note" class="card-subtitle">Select scope &amp; format below</span>
+          </div>
+
+          <div class="export-format-section">
+            <label class="export-section-label">Report Format</label>
+            <div class="export-type-grid" role="radiogroup" aria-label="Report format">
+              <label class="export-type-card">
+                <input type="radio" name="export-report-type" value="students" checked />
+                <div>
+                  <strong>Student Records (CSV)</strong>
+                  <span>Group-safe academic roster (Roll, Name, Branch, CGPA, Att %)</span>
+                </div>
+              </label>
+              <label class="export-type-card">
+                <input type="radio" name="export-report-type" value="attendance" />
+                <div>
+                  <strong>Attendance Sheet (CSV)</strong>
+                  <span>Date-wise Present / Absent / Late marks &amp; overall %</span>
+                </div>
+              </label>
+              <label class="export-type-card" id="export-type-fees-card">
+                <input type="radio" name="export-report-type" value="fees" />
+                <div>
+                  <strong>Fee Status Report (CSV)</strong>
+                  <span>Clearance status (Paid / Partial / Pending — safe by default)</span>
+                </div>
+              </label>
+              <label class="export-type-card">
+                <input type="radio" name="export-report-type" value="whatsapp" />
+                <div>
+                  <strong>WhatsApp Group Summary</strong>
+                  <span>Group-safe Present/Absent &amp; clearance counts (No ₹ totals)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="export-privacy-bar" id="export-confidential-wrap" hidden>
+            <label class="json-mode-option">
+              <input type="checkbox" id="export-include-confidential" />
+              <span>Include confidential Admin details (Phone, Address, Guardian &amp; ₹ Fee figures — internal use only)</span>
+            </label>
+          </div>
+
+          <div class="export-whatsapp-box" id="export-whatsapp-options" hidden>
+            <div class="export-wa-checks">
+              <label class="json-mode-option">
+                <input type="checkbox" id="wa-include-att" checked />
+                <span>Attendance (Present / Late / Absent)</span>
+              </label>
+              <label class="json-mode-option" id="wa-include-fees-wrap">
+                <input type="checkbox" id="wa-include-fees" />
+                <span>Fee Clearance Status (No ₹ amounts)</span>
+              </label>
+              <label class="json-mode-option">
+                <input type="checkbox" id="wa-include-lists" checked />
+                <span>Include student roll list</span>
+              </label>
+            </div>
+            <textarea
+              id="export-wa-preview"
+              class="export-wa-textarea mono"
+              rows="9"
+              aria-label="WhatsApp formatted summary preview"
+            ></textarea>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-secondary-sm" id="export-cancel-btn">
+            Close
+          </button>
+          <button type="button" class="btn-secondary-sm" id="export-copy-wa-btn" hidden>
+            Copy for WhatsApp
+          </button>
+          <button type="button" class="btn-primary-cta btn-sm" id="export-download-btn">
+            Download CSV
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Teacher & Student Self-Profile Update Modal -->
+    <div
+      class="modal-overlay"
+      id="self-profile-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="self-profile-title"
+      hidden
+    >
+      <div class="modal-card modal-md glass-modal">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker" id="self-profile-kicker">Self-Service Profile</div>
+            <h2 class="modal-title" id="self-profile-title">Update My Profile</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-self-profile-modal"
+            aria-label="Close profile editor"
+          >
+            &times;
+          </button>
+        </header>
+
+        <form id="self-profile-form" novalidate>
+          <div class="modal-body self-profile-body">
+            <div class="self-profile-locked-box" id="self-profile-locked-info">
+              <!-- Populated dynamically with Admin-controlled read-only fields -->
+            </div>
+
+            <div class="form-error-banner" id="self-profile-error" role="alert" hidden></div>
+
+            <div class="photo-upload-row">
+              <div class="photo-preview-circle" id="self-profile-photo-preview">CC</div>
+              <div class="photo-upload-actions">
+                <label class="btn-secondary-sm photo-upload-label" for="self-profile-photo-input">
+                  Upload Photo
+                </label>
+                <input type="file" id="self-profile-photo-input" accept="image/*" hidden />
+                <button
+                  type="button"
+                  class="btn-ghost-sm"
+                  id="self-profile-remove-photo-btn"
+                  hidden
+                >
+                  Remove
+                </button>
+                <p class="photo-help-text">Optional profile picture (auto-resized locally)</p>
+              </div>
+            </div>
+
+            <!-- College Administrator Editable Fields -->
+            <div id="self-profile-admin-fields" hidden>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="sp-admin-name">Administrator Name <span class="req">*</span></label>
+                  <input type="text" id="sp-admin-name" placeholder="e.g. Dr. Vinay Shah" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-emp-id">Employee / Admin ID</label>
+                  <input type="text" id="sp-admin-emp-id" class="mono" placeholder="e.g. EMP-ADM-001" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-designation">Administrative Designation</label>
+                  <input
+                    type="text"
+                    id="sp-admin-designation"
+                    list="admin-designation-options"
+                    placeholder="e.g. Principal / Registrar / Dean"
+                  />
+                  <datalist id="admin-designation-options">
+                    <option value="Principal"></option>
+                    <option value="Director"></option>
+                    <option value="Registrar"></option>
+                    <option value="Dean of Academics"></option>
+                    <option value="Controller of Examinations"></option>
+                    <option value="Campus Administrator"></option>
+                    <option value="Accounts &amp; Admissions Head"></option>
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-phone">Official Phone (10 digits)</label>
+                  <input type="tel" id="sp-admin-phone" inputmode="numeric" placeholder="9876543210" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-qualification">Academic Qualification</label>
+                  <input type="text" id="sp-admin-qualification" placeholder="e.g. Ph.D., M.B.A." />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-support-email">Official Desk / Helpdesk Email</label>
+                  <input type="email" id="sp-admin-support-email" placeholder="e.g. registrar@campuscore.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-office-loc">Office / Administrative Wing</label>
+                  <input type="text" id="sp-admin-office-loc" placeholder="e.g. Main Admin Block, Room 101" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-admin-office-hours">Office Visiting Hours</label>
+                  <input type="text" id="sp-admin-office-hours" placeholder="e.g. Mon–Sat · 9:30 AM – 5:00 PM" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="sp-admin-responsibilities">Governance &amp; Responsibilities</label>
+                  <input type="text" id="sp-admin-responsibilities" placeholder="e.g. Admissions, Fee Clearance, Academic Approvals &amp; Campus Audit" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Teacher Editable Fields -->
+            <div id="self-profile-teacher-fields" hidden>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="sp-teacher-name">Full Name <span class="req">*</span></label>
+                  <input type="text" id="sp-teacher-name" placeholder="Prof. Priya Sharma" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-teacher-phone">Phone Number (10 digits)</label>
+                  <input type="tel" id="sp-teacher-phone" inputmode="numeric" placeholder="9876543210" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-teacher-designation">Designation</label>
+                  <input type="text" id="sp-teacher-designation" placeholder="e.g. Assistant Professor" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-teacher-qualification">Qualification</label>
+                  <input type="text" id="sp-teacher-qualification" placeholder="e.g. M.Tech, Ph.D." />
+                </div>
+                <div class="form-group span-2">
+                  <label for="sp-teacher-specialization">Subjects / Specialization</label>
+                  <input type="text" id="sp-teacher-specialization" placeholder="e.g. Data Structures, DBMS, Operating Systems" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="sp-teacher-office">Cabin / Office Hours</label>
+                  <input type="text" id="sp-teacher-office" placeholder="e.g. Block B-204 · Mon–Fri 2:00 PM – 4:00 PM" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Student Editable Fields -->
+            <div id="self-profile-student-fields" hidden>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="sp-student-mobile">Mobile Number (10 digits)</label>
+                  <input type="tel" id="sp-student-mobile" inputmode="numeric" placeholder="9876543210" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-email">Email Address <span class="req">*</span></label>
+                  <input type="email" id="sp-student-email" placeholder="student@campuscore.edu" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-dob">Date of Birth</label>
+                  <input type="date" id="sp-student-dob" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-gender">Gender</label>
+                  <select id="sp-student-gender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-blood">Blood Group</label>
+                  <select id="sp-student-blood">
+                    <option value="">Select Blood Group</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-guardian-rel">Guardian Relation</label>
+                  <select id="sp-student-guardian-rel">
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Guardian">Guardian</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-guardian-name">Guardian Name</label>
+                  <input type="text" id="sp-student-guardian-name" placeholder="Parent / Guardian full name" />
+                </div>
+                <div class="form-group">
+                  <label for="sp-student-guardian-phone">Guardian Phone (10 digits)</label>
+                  <input type="tel" id="sp-student-guardian-phone" inputmode="numeric" placeholder="9876543210" />
+                </div>
+                <div class="form-group span-2">
+                  <label for="sp-student-address">Residential Address</label>
+                  <input type="text" id="sp-student-address" placeholder="House No, Street, City, State" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sp-password-section" id="self-profile-password-section">
+              <div class="self-locked-title">Account Password Reset</div>
+              <div class="form-alert" id="sp-pwd-error" hidden></div>
+              <div class="form-grid-2">
+                <div class="form-group span-2">
+                  <label for="sp-current-password">Current Password</label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="sp-current-password" placeholder="Enter current password" autocomplete="current-password" />
+                    <button type="button" class="password-toggle-btn" data-toggle-password="sp-current-password" aria-label="Show password" aria-pressed="false" title="Show password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="sp-new-password">New Password (6+ chars)</label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="sp-new-password" placeholder="Enter new password" autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" data-toggle-password="sp-new-password" aria-label="Show password" aria-pressed="false" title="Show password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="sp-confirm-password">Confirm New Password</label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="sp-confirm-password" placeholder="Re-enter new password" autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" data-toggle-password="sp-confirm-password" aria-label="Show password" aria-pressed="false" title="Show password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="sp-password-actions">
+                <button type="button" class="btn-secondary-sm" id="sp-change-pwd-btn">
+                  Update Password Only
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary-sm" id="self-profile-cancel-btn">
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary-cta btn-sm" id="self-profile-save-btn">
+              Save My Profile
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- Profile Photo Lightbox Modal -->
+    <div
+      class="modal-overlay"
+      id="photo-lightbox-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-lightbox-name"
+      hidden
+    >
+      <div class="photo-lightbox-card">
+        <header class="modal-header">
+          <div>
+            <div class="drawer-kicker" id="photo-lightbox-sub">Profile Photo</div>
+            <h2 class="modal-title" id="photo-lightbox-name">User Photo</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="close-photo-lightbox"
+            aria-label="Close photo preview"
+          >
+            &times;
+          </button>
+        </header>
+        <div class="photo-lightbox-body">
+          <div class="photo-lightbox-frame">
+            <img id="photo-lightbox-img" class="photo-lightbox-img" src="" alt="Full-size profile photo" />
+          </div>
+        </div>
       </div>
     </div>
 

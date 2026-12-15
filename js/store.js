@@ -237,6 +237,14 @@
       this.#persistNotices(cleanCode);
       this.#persistRules(cleanCode);
       this.#persistStudents(cleanCode);
+      const hasStudentLogins = this.users.some(
+        (u) => u.collegeCode === cleanCode && u.role === "student"
+      );
+      if (!hasStudentLogins && this.students.length > 0) {
+        this.#ensureStudentAccountsForCollege(cleanCode, this.students, {
+          collegeName: college?.name || cleanCode,
+        });
+      }
     }
 
     getColleges() {
@@ -322,7 +330,7 @@
         canManageAccounts: isAdmin,
         canViewOverview: isAdmin,
         canViewDepartments: isAdmin,
-        canExportData: isAdmin,
+        canExportData: isStaff,
         canImportJson: isAdmin,
         canResetDemo: false,
         canViewAuditLog: isAdmin,
@@ -333,6 +341,7 @@
         canViewCampusRules: role !== "guest",
         canPostNotice: isStaff,
         canPrintRecord: isStaff || isStudent,
+        canEditSelfProfile: role !== "guest",
       };
     }
 
@@ -428,7 +437,10 @@
                   role: u.role,
                   department: u.department,
                   rollNo: u.rollNo || "",
+                  employeeId: u.employeeId || "",
                   portalPassword: u.portalPassword || "",
+                  isBlocked: Boolean(u.isBlocked),
+                  blockedAt: u.blockedAt || "",
                 }))
             : [],
         auditLog: this.auditLog,
@@ -956,6 +968,19 @@
                   ? String(item.department || "").trim()
                   : String(item.department || "Computer Science").trim(),
             rollNo: String(item.rollNo || "").trim(),
+            phone: String(item.phone || "").trim(),
+            designation: String(item.designation || "").trim(),
+            qualification: String(item.qualification || "").trim(),
+            specialization: String(item.specialization || "").trim(),
+            officeHours: String(item.officeHours || "").trim(),
+            employeeId: String(item.employeeId || "").trim(),
+            officeLocation: String(item.officeLocation || "").trim(),
+            supportEmail: String(item.supportEmail || "").trim(),
+            responsibilities: String(item.responsibilities || "").trim(),
+            photo: typeof item.photo === "string" ? item.photo : "",
+            isBlocked: Boolean(item.isBlocked),
+            blockedAt: String(item.blockedAt || "").trim(),
+            autoProvisioned: Boolean(item.autoProvisioned),
           });
         });
         return Array.from(byScopedKey.values());
@@ -992,7 +1017,7 @@
               u.collegeCode === collegeCode &&
               u.role === "admin"
           );
-          if (sup) {
+          if (sup && !sup.isBlocked) {
             this.adminSupervisor = {
               id: sup.id,
               collegeCode: sup.collegeCode,
@@ -1005,14 +1030,24 @@
               email: sup.email,
               department: "All",
               rollNo: "",
+              phone: String(sup.phone || ""),
+              designation: String(sup.designation || ""),
+              qualification: String(sup.qualification || ""),
+              specialization: String(sup.specialization || ""),
+              officeHours: String(sup.officeHours || ""),
+              employeeId: String(sup.employeeId || ""),
+              officeLocation: String(sup.officeLocation || ""),
+              supportEmail: String(sup.supportEmail || ""),
+              responsibilities: String(sup.responsibilities || ""),
+              photo: typeof sup.photo === "string" ? sup.photo : "",
             };
           }
         }
         const registeredUser = this.users.find(
           (u) => u.id === String(parsed.id || "") && u.collegeCode === collegeCode
         );
-        if (!registeredUser) {
-          if (this.adminSupervisor && parsed.role === "student" && parsed.name) {
+        if (!registeredUser || registeredUser.isBlocked) {
+          if (this.adminSupervisor && parsed.role === "student" && parsed.name && !registeredUser?.isBlocked) {
             return {
               id: String(parsed.id || "preview-student"),
               collegeCode,
@@ -1045,6 +1080,16 @@
                     (registeredUser.role === "teacher" ? "Computer Science" : "")
                 ),
           rollNo: String(registeredUser.rollNo || ""),
+          phone: String(registeredUser.phone || ""),
+          designation: String(registeredUser.designation || ""),
+          qualification: String(registeredUser.qualification || ""),
+          specialization: String(registeredUser.specialization || ""),
+          officeHours: String(registeredUser.officeHours || ""),
+          employeeId: String(registeredUser.employeeId || ""),
+          officeLocation: String(registeredUser.officeLocation || ""),
+          supportEmail: String(registeredUser.supportEmail || ""),
+          responsibilities: String(registeredUser.responsibilities || ""),
+          photo: typeof registeredUser.photo === "string" ? registeredUser.photo : "",
         };
       } catch {
         this.adminSupervisor = null;
@@ -1098,7 +1143,8 @@
         (u) =>
           u.collegeCode === cleanCode &&
           (u.email.toLowerCase() === cleanIdent ||
-            (u.rollNo && u.rollNo.toLowerCase() === cleanIdent)) &&
+            (u.rollNo && u.rollNo.toLowerCase() === cleanIdent) ||
+            (u.employeeId && u.employeeId.toLowerCase() === cleanIdent)) &&
           verifyPassword(rawPass, u.passwordHash)
       );
       if (!match) {
@@ -1106,6 +1152,19 @@
           ok: false,
           error: `Invalid credentials for college "${cleanCode}".`,
         };
+      }
+      if (match.isBlocked) {
+        return {
+          ok: false,
+          error:
+            "Your portal account has been blocked by the College Administrator. Contact Admin to restore access.",
+        };
+      }
+      if (!match.portalPassword) {
+        this.users = this.users.map((u) =>
+          u.id === match.id ? { ...u, portalPassword: rawPass } : u
+        );
+        this.#persistUsers();
       }
       if (
         expectedRole &&
@@ -1136,6 +1195,16 @@
             ? "All"
             : match.department || (match.role === "teacher" ? "Computer Science" : ""),
         rollNo: match.rollNo || "",
+        phone: String(match.phone || ""),
+        designation: String(match.designation || ""),
+        qualification: String(match.qualification || ""),
+        specialization: String(match.specialization || ""),
+        officeHours: String(match.officeHours || ""),
+        employeeId: String(match.employeeId || ""),
+        officeLocation: String(match.officeLocation || ""),
+        supportEmail: String(match.supportEmail || ""),
+        responsibilities: String(match.responsibilities || ""),
+        photo: typeof match.photo === "string" ? match.photo : "",
       };
       this.clearFilters({ includeSearch: true, notify: false });
       this.#loadCollegeData(this.session.collegeCode);
@@ -1217,12 +1286,14 @@
         resolvedCollegeName = existingCollege.name;
       }
 
+      const emailClaimTarget = this.users.find(
+        (u) =>
+          u.collegeCode === cleanCode &&
+          u.email.toLowerCase() === cleanEmail.toLowerCase()
+      );
       if (
-        this.users.some(
-          (u) =>
-            u.collegeCode === cleanCode &&
-            u.email.toLowerCase() === cleanEmail.toLowerCase()
-        )
+        emailClaimTarget &&
+        !(validRole === "student" && emailClaimTarget.role === "student" && emailClaimTarget.autoProvisioned && !emailClaimTarget.isBlocked)
       ) {
         return {
           ok: false,
@@ -1230,20 +1301,32 @@
         };
       }
 
+      const rollClaimTarget =
+        validRole === "student" && cleanRoll
+          ? this.users.find(
+              (u) =>
+                u.collegeCode === cleanCode &&
+                u.role === "student" &&
+                u.rollNo &&
+                u.rollNo.toLowerCase() === cleanRoll.toLowerCase()
+            )
+          : null;
       if (
-        validRole === "student" &&
-        cleanRoll &&
-        this.users.some(
-          (u) =>
-            u.collegeCode === cleanCode &&
-            u.role === "student" &&
-            u.rollNo &&
-            u.rollNo.toLowerCase() === cleanRoll.toLowerCase()
-        )
+        rollClaimTarget &&
+        !(rollClaimTarget.autoProvisioned && !rollClaimTarget.isBlocked)
       ) {
         return {
           ok: false,
           error: `Roll No "${cleanRoll}" is already linked to a Student account in "${cleanCode}".`,
+        };
+      }
+
+      const claimableStudent =
+        validRole === "student" ? emailClaimTarget || rollClaimTarget : null;
+      if (claimableStudent && emailClaimTarget && rollClaimTarget && emailClaimTarget.id !== rollClaimTarget.id) {
+        return {
+          ok: false,
+          error: `Email and Roll No match different student records in "${cleanCode}".`,
         };
       }
 
@@ -1260,19 +1343,46 @@
       }
 
       const salt = `${cleanCode.toLowerCase()}-${Date.now().toString(36)}`;
-      const created = {
-        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        collegeCode: cleanCode,
-        collegeName: resolvedCollegeName,
-        name: cleanName,
-        email: cleanEmail,
-        passwordHash: hashPassword(rawPass, salt),
-        portalPassword: rawPass,
-        role: validRole,
-        department: validDept,
-        rollNo: validRole === "student" ? cleanRoll : "",
-      };
-      this.users = [...this.users, created];
+      const created = claimableStudent
+        ? {
+            ...claimableStudent,
+            collegeName: resolvedCollegeName,
+            name: cleanName,
+            email: cleanEmail,
+            passwordHash: hashPassword(rawPass, salt),
+            portalPassword: rawPass,
+            department: validDept || claimableStudent.department,
+            rollNo: cleanRoll || claimableStudent.rollNo,
+            autoProvisioned: false,
+          }
+        : {
+            id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            collegeCode: cleanCode,
+            collegeName: resolvedCollegeName,
+            name: cleanName,
+            email: cleanEmail,
+            passwordHash: hashPassword(rawPass, salt),
+            portalPassword: rawPass,
+            role: validRole,
+            department: validDept,
+            rollNo: validRole === "student" ? cleanRoll : "",
+            phone: "",
+            designation: "",
+            qualification: "",
+            specialization: "",
+            officeHours: "",
+            employeeId: "",
+            officeLocation: "",
+            supportEmail: "",
+            responsibilities: "",
+            photo: "",
+            isBlocked: false,
+            blockedAt: "",
+            autoProvisioned: false,
+          };
+      this.users = claimableStudent
+        ? this.users.map((u) => (u.id === created.id ? created : u))
+        : [...this.users, created];
       this.adminSupervisor = null;
       this.session = {
         id: created.id,
@@ -1283,6 +1393,16 @@
         email: created.email,
         department: created.department,
         rollNo: created.rollNo,
+        phone: "",
+        designation: "",
+        qualification: "",
+        specialization: "",
+        officeHours: "",
+        employeeId: "",
+        officeLocation: "",
+        supportEmail: "",
+        responsibilities: "",
+        photo: "",
       };
       this.#persistColleges();
       this.#persistUsers();
@@ -1322,12 +1442,14 @@
       if (rawPass.length < 6) {
         return { ok: false, error: "Password must be at least 6 characters." };
       }
+      const emailConflict = this.users.find(
+        (u) =>
+          u.collegeCode === cleanCode &&
+          u.email.toLowerCase() === cleanEmail.toLowerCase()
+      );
       if (
-        this.users.some(
-          (u) =>
-            u.collegeCode === cleanCode &&
-            u.email.toLowerCase() === cleanEmail.toLowerCase()
-        )
+        emailConflict &&
+        !(validRole === "student" && emailConflict.role === "student" && emailConflict.autoProvisioned)
       ) {
         return {
           ok: false,
@@ -1335,20 +1457,73 @@
         };
       }
 
+      const rollConflict =
+        validRole === "student" && cleanRoll
+          ? this.users.find(
+              (u) =>
+                u.collegeCode === cleanCode &&
+                u.role === "student" &&
+                u.rollNo &&
+                u.rollNo.toLowerCase() === cleanRoll.toLowerCase()
+            )
+          : null;
+      if (rollConflict && !rollConflict.autoProvisioned) {
+        return {
+          ok: false,
+          error: `Roll No "${cleanRoll}" is already linked to another Student account in "${cleanCode}".`,
+        };
+      }
+
+      const claimableAdminTarget =
+        validRole === "student" ? emailConflict || rollConflict : null;
+      if (claimableAdminTarget && emailConflict && rollConflict && emailConflict.id !== rollConflict.id) {
+        return {
+          ok: false,
+          error: `Email and Roll No match different student records in "${cleanCode}".`,
+        };
+      }
+
       const salt = `${cleanCode.toLowerCase()}-${Date.now().toString(36)}`;
-      const created = {
-        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        collegeCode: cleanCode,
-        collegeName: cleanCollegeName,
-        name: cleanName,
-        email: cleanEmail,
-        passwordHash: hashPassword(rawPass, salt),
-        portalPassword: rawPass,
-        role: validRole,
-        department: validDept,
-        rollNo: validRole === "student" ? cleanRoll : "",
-      };
-      this.users = [...this.users, created];
+      const created = claimableAdminTarget
+        ? {
+            ...claimableAdminTarget,
+            collegeName: cleanCollegeName,
+            name: cleanName,
+            email: cleanEmail,
+            passwordHash: hashPassword(rawPass, salt),
+            portalPassword: rawPass,
+            department: validDept || claimableAdminTarget.department,
+            rollNo: cleanRoll || claimableAdminTarget.rollNo,
+            autoProvisioned: false,
+          }
+        : {
+            id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            collegeCode: cleanCode,
+            collegeName: cleanCollegeName,
+            name: cleanName,
+            email: cleanEmail,
+            passwordHash: hashPassword(rawPass, salt),
+            portalPassword: rawPass,
+            role: validRole,
+            department: validDept,
+            rollNo: validRole === "student" ? cleanRoll : "",
+            phone: "",
+            designation: "",
+            qualification: "",
+            specialization: "",
+            officeHours: "",
+            employeeId: "",
+            officeLocation: "",
+            supportEmail: "",
+            responsibilities: "",
+            photo: "",
+            isBlocked: false,
+            blockedAt: "",
+            autoProvisioned: false,
+          };
+      this.users = claimableAdminTarget
+        ? this.users.map((u) => (u.id === created.id ? created : u))
+        : [...this.users, created];
       this.#recordAudit(
         "Account Created",
         `${created.name} (${created.role.toUpperCase()})`,
@@ -1391,7 +1566,7 @@
       const nextHash = hashPassword(cleanPass, salt);
       this.users = this.users.map((u) =>
         u.id === target.id
-          ? { ...u, passwordHash: nextHash, portalPassword: cleanPass }
+          ? { ...u, passwordHash: nextHash, portalPassword: cleanPass, autoProvisioned: false }
           : u
       );
       this.#recordAudit(
@@ -1401,7 +1576,300 @@
       );
       this.#persistUsers();
       this.#notify();
-      return { ok: true, user: { id: target.id, name: target.name, email: target.email } };
+      return {
+        ok: true,
+        user: { id: target.id, name: target.name, email: target.email, portalPassword: cleanPass },
+      };
+    }
+
+    resetPasswordSelf({
+      collegeCode,
+      expectedRole = "",
+      identifier,
+      verifyName,
+      newPassword,
+    }) {
+      const cleanCode = normalizeCollegeCode(collegeCode);
+      const cleanIdent = String(identifier || "").trim().toLowerCase();
+      const normName = String(verifyName || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+      const rawPass = String(newPassword || "");
+
+      if (!cleanCode || cleanCode.length < 2) {
+        return { ok: false, error: "Please enter your College Code (e.g. NIT-2026)." };
+      }
+      if (!cleanIdent) {
+        return { ok: false, error: "Please enter your registered Email, Roll No, or Employee ID." };
+      }
+      if (!normName || normName.length < 2) {
+        return { ok: false, error: "Please enter your registered Full Name to verify identity." };
+      }
+      if (rawPass.length < 6) {
+        return { ok: false, error: "New password must be at least 6 characters." };
+      }
+
+      const college = this.colleges.find((c) => c.code === cleanCode);
+      if (!college) {
+        return { ok: false, error: `No college registered under code "${cleanCode}".` };
+      }
+
+      const match = this.users.find(
+        (u) =>
+          u.collegeCode === cleanCode &&
+          (u.email.toLowerCase() === cleanIdent ||
+            (u.rollNo && u.rollNo.toLowerCase() === cleanIdent) ||
+            (u.employeeId && u.employeeId.toLowerCase() === cleanIdent))
+      );
+      if (!match) {
+        return {
+          ok: false,
+          error: `No registered portal account matches "${identifier}" in "${cleanCode}".`,
+        };
+      }
+
+      if (
+        expectedRole &&
+        ["admin", "teacher", "student"].includes(expectedRole) &&
+        match.role !== expectedRole
+      ) {
+        const label =
+          match.role === "admin"
+            ? "Admin"
+            : match.role === "teacher"
+              ? "Teacher"
+              : "Student";
+        return {
+          ok: false,
+          error: `This account belongs to the ${label} portal. Select ${label} above to reset its password.`,
+        };
+      }
+
+      if (match.isBlocked) {
+        return {
+          ok: false,
+          error:
+            "This account has been blocked by the College Administrator. Password reset is disabled until unblocked.",
+        };
+      }
+
+      const actualName = String(match.name || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+      const nameMatches = actualName === normName;
+      const altStudentMatch =
+        match.role === "student" &&
+        ((match.rollNo && match.rollNo.toLowerCase() === normName) ||
+          match.email.toLowerCase() === normName);
+      if (!nameMatches && !altStudentMatch) {
+        return {
+          ok: false,
+          error:
+            "Full Name does not match the registered account record. Verify spelling or ask your Admin.",
+        };
+      }
+
+      const salt = `${cleanCode.toLowerCase()}-${Date.now().toString(36)}`;
+      const nextHash = hashPassword(rawPass, salt);
+      this.users = this.users.map((u) =>
+        u.id === match.id
+          ? { ...u, passwordHash: nextHash, portalPassword: rawPass, autoProvisioned: false }
+          : u
+      );
+      this.#persistUsers();
+      if (this.session?.collegeCode === cleanCode) {
+        this.#recordAudit(
+          "Password Self-Reset",
+          `${match.name} (${match.role.toUpperCase()})`,
+          `${cleanCode} · ${match.email}`
+        );
+      }
+      this.#notify();
+      return {
+        ok: true,
+        account: {
+          collegeCode: match.collegeCode,
+          email: match.email,
+          rollNo: match.rollNo || "",
+          role: match.role,
+          name: match.name,
+        },
+      };
+    }
+
+    changeOwnPassword({ currentPassword, newPassword }) {
+      const role = this.session?.role || "guest";
+      if (!["admin", "teacher", "student"].includes(role) || !this.session?.collegeCode) {
+        return { ok: false, error: "Sign in to change your password." };
+      }
+      if (this.adminSupervisor) {
+        return {
+          ok: false,
+          error: "Return to Admin Console to reset another user's password.",
+        };
+      }
+      const curPass = String(currentPassword || "");
+      const nextPass = String(newPassword || "");
+      if (!curPass) {
+        return { ok: false, error: "Please enter your current password." };
+      }
+      if (nextPass.length < 6) {
+        return { ok: false, error: "New password must be at least 6 characters." };
+      }
+
+      const user = this.users.find(
+        (u) => u.id === this.session.id && u.collegeCode === this.session.collegeCode
+      );
+      if (!user) {
+        return { ok: false, error: "Registered account not found." };
+      }
+      if (user.isBlocked) {
+        return { ok: false, error: "This account is blocked by the administrator." };
+      }
+      if (!verifyPassword(curPass, user.passwordHash)) {
+        return { ok: false, error: "Current password is incorrect." };
+      }
+
+      const salt = `${user.collegeCode.toLowerCase()}-${Date.now().toString(36)}`;
+      const nextHash = hashPassword(nextPass, salt);
+      this.users = this.users.map((u) =>
+        u.id === user.id ? { ...u, passwordHash: nextHash, portalPassword: nextPass } : u
+      );
+      this.#recordAudit(
+        "Password Changed",
+        `${user.name} (${user.role.toUpperCase()})`,
+        `${user.collegeCode} · Self password reset`
+      );
+      this.#persistUsers();
+      this.#notify();
+      return { ok: true };
+    }
+
+    toggleBlockUserAccount(userId) {
+      if (!this.getPermissions().isAdmin || !this.session?.collegeCode) {
+        return { ok: false, error: "Only Admins can block or unblock accounts." };
+      }
+      const target = this.users.find(
+        (u) => u.id === String(userId) && u.collegeCode === this.session.collegeCode
+      );
+      if (!target) {
+        return { ok: false, error: "Account not found in your college." };
+      }
+      if (target.id === this.session.id) {
+        return { ok: false, error: "You cannot block your own active Admin account." };
+      }
+      const nextBlocked = !target.isBlocked;
+      const blockedAt = nextBlocked ? new Date().toISOString() : "";
+      this.users = this.users.map((u) =>
+        u.id === target.id ? { ...u, isBlocked: nextBlocked, blockedAt } : u
+      );
+      this.#recordAudit(
+        nextBlocked ? "Account Blocked" : "Account Unblocked",
+        `${target.name} (${target.role.toUpperCase()})`,
+        `${target.collegeCode} · ${target.email}`
+      );
+      this.#persistUsers();
+      this.#notify();
+      return {
+        ok: true,
+        isBlocked: nextBlocked,
+        user: { id: target.id, name: target.name, role: target.role, email: target.email },
+      };
+    }
+
+    #ensureStudentAccountsForCollege(
+      collegeCode = this.session?.collegeCode,
+      studentsList = this.students,
+      { collegeName = "", recordAudit = false } = {}
+    ) {
+      const cleanCode = normalizeCollegeCode(collegeCode);
+      if (!cleanCode || !Array.isArray(studentsList) || studentsList.length === 0) return 0;
+
+      const resolvedCollegeName =
+        collegeName ||
+        this.colleges.find((c) => c.code === cleanCode)?.name ||
+        this.session?.collegeName ||
+        cleanCode;
+
+      const existingEmails = new Set();
+      const existingRolls = new Set();
+      this.users.forEach((u) => {
+        if (u.collegeCode !== cleanCode) return;
+        existingEmails.add(String(u.email || "").trim().toLowerCase());
+        if (u.rollNo) existingRolls.add(String(u.rollNo || "").trim().toLowerCase());
+      });
+
+      const createdList = [];
+      let seq = 0;
+      studentsList.forEach((s) => {
+        const cleanEmail = String(s?.email || "").trim();
+        const cleanRoll = String(s?.rollNo || "").trim();
+        const cleanName = String(s?.name || "").trim();
+        if (!cleanName || !cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) return;
+        const emailKey = cleanEmail.toLowerCase();
+        const rollKey = cleanRoll.toLowerCase();
+        if (existingEmails.has(emailKey) || (rollKey && existingRolls.has(rollKey))) return;
+
+        existingEmails.add(emailKey);
+        if (rollKey) existingRolls.add(rollKey);
+
+        const defaultPass =
+          cleanRoll.length >= 6 ? cleanRoll : `${cleanRoll || "Student"}@2026`;
+        const salt = `${cleanCode.toLowerCase()}-st-${Date.now().toString(36)}-${seq++}`;
+        createdList.push({
+          id: `usr-st-${Date.now()}-${seq}-${Math.random().toString(36).slice(2, 5)}`,
+          collegeCode: cleanCode,
+          collegeName: resolvedCollegeName,
+          name: cleanName,
+          email: cleanEmail,
+          passwordHash: hashPassword(defaultPass, salt),
+          portalPassword: defaultPass,
+          role: "student",
+          department: String(s.branch || "").trim(),
+          rollNo: cleanRoll,
+          phone: String(s.mobile || "").trim(),
+          designation: "",
+          qualification: "",
+          specialization: "",
+          officeHours: "",
+          employeeId: "",
+          officeLocation: "",
+          supportEmail: "",
+          responsibilities: "",
+          photo: typeof s.photo === "string" ? s.photo : "",
+          isBlocked: false,
+          blockedAt: "",
+          autoProvisioned: true,
+        });
+      });
+
+      if (createdList.length > 0) {
+        this.users = [...this.users, ...createdList];
+        if (recordAudit && this.session?.collegeCode === cleanCode) {
+          this.#recordAudit(
+            "Student Accounts Synced",
+            `${createdList.length} Student Login(s)`,
+            `${cleanCode} · Auto-provisioned credentials`
+          );
+        }
+        this.#persistUsers();
+      }
+      return createdList.length;
+    }
+
+    syncStudentPortalAccounts() {
+      if (!this.getPermissions().isAdmin || !this.session?.collegeCode) {
+        return { ok: false, error: "Only Admins can sync student accounts." };
+      }
+      const created = this.#ensureStudentAccountsForCollege(
+        this.session.collegeCode,
+        this.students,
+        { recordAudit: true }
+      );
+      if (created > 0) this.#notify();
+      return { ok: true, created };
     }
 
     deleteUserAccount(userId) {
@@ -1435,6 +1903,12 @@
       if (!target || target.role === "admin") {
         return { ok: false, error: "Select a Teacher or Student account in your college." };
       }
+      if (target.isBlocked) {
+        return {
+          ok: false,
+          error: "This user is currently blocked. Unblock them first to open their portal.",
+        };
+      }
       this.adminSupervisor = { ...this.session };
       this.session = {
         id: target.id,
@@ -1448,6 +1922,12 @@
             ? target.department || "Computer Science"
             : String(target.department || ""),
         rollNo: target.rollNo || "",
+        phone: String(target.phone || ""),
+        designation: String(target.designation || ""),
+        qualification: String(target.qualification || ""),
+        specialization: String(target.specialization || ""),
+        officeHours: String(target.officeHours || ""),
+        photo: typeof target.photo === "string" ? target.photo : "",
       };
       this.clearFilters({ includeSearch: true, notify: false });
       this.state.activeView = this.#defaultViewForRole(target.role);
@@ -1486,6 +1966,8 @@
         email: student.email,
         department: student.branch || "",
         rollNo: student.rollNo || "",
+        phone: student.mobile || "",
+        photo: student.photo || "",
       };
       this.clearFilters({ includeSearch: true, notify: false });
       this.state.activeView = "student-portal";
@@ -1929,6 +2411,9 @@
         nextId
       );
       this.students = [...this.students, created];
+      if (this.session?.collegeCode) {
+        this.#ensureStudentAccountsForCollege(this.session.collegeCode, [created]);
+      }
       this.#recordAudit(
         "Student Enrolled",
         `${created.name} (${created.rollNo})`,
@@ -1937,6 +2422,212 @@
       this.#persistStudents();
       this.#notify();
       return created;
+    }
+
+    updateSelfProfile(payload = {}) {
+      const role = this.session?.role || "guest";
+      if (role !== "admin" && role !== "teacher" && role !== "student") {
+        return { ok: false, error: "Sign in to update your profile." };
+      }
+
+      if (role === "admin" || role === "teacher") {
+        const cleanName = String(payload.name ?? this.session.name ?? "").trim();
+        const cleanPhone = String(payload.phone ?? "").trim();
+        const cleanDesig = String(payload.designation ?? "").trim();
+        const cleanQual = String(payload.qualification ?? "").trim();
+        const cleanSpec = String(payload.specialization ?? "").trim();
+        const cleanOffice = String(payload.officeHours ?? "").trim();
+        const cleanEmpId = String(payload.employeeId ?? this.session.employeeId ?? "").trim();
+        const cleanOfficeLoc = String(payload.officeLocation ?? this.session.officeLocation ?? "").trim();
+        const cleanSupportEmail = String(payload.supportEmail ?? this.session.supportEmail ?? "").trim();
+        const cleanResp = String(payload.responsibilities ?? this.session.responsibilities ?? "").trim();
+        const nextPhoto =
+          payload.photo !== undefined
+            ? String(payload.photo || "")
+            : String(this.session.photo || "");
+
+        if (cleanName.length < 2) {
+          return { ok: false, error: "Full name must be at least 2 characters." };
+        }
+        const digitsOnly = cleanPhone.replace(/\D/g, "");
+        if (cleanPhone && digitsOnly.length !== 10) {
+          return { ok: false, error: "Please enter a valid 10-digit phone number (or leave blank)." };
+        }
+        if (cleanSupportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanSupportEmail)) {
+          return { ok: false, error: "Please enter a valid official desk email (or leave blank)." };
+        }
+
+        let updatedUser = null;
+        this.users = this.users.map((u) => {
+          if (
+            u.id === this.session.id &&
+            u.collegeCode === this.session.collegeCode
+          ) {
+            updatedUser = {
+              ...u,
+              name: cleanName,
+              phone: digitsOnly,
+              designation: cleanDesig,
+              qualification: cleanQual,
+              specialization: cleanSpec,
+              officeHours: cleanOffice,
+              employeeId: cleanEmpId,
+              officeLocation: cleanOfficeLoc,
+              supportEmail: cleanSupportEmail,
+              responsibilities: cleanResp,
+              photo: nextPhoto,
+            };
+            return updatedUser;
+          }
+          return u;
+        });
+
+        this.session = {
+          ...this.session,
+          name: cleanName,
+          phone: digitsOnly,
+          designation: cleanDesig,
+          qualification: cleanQual,
+          specialization: cleanSpec,
+          officeHours: cleanOffice,
+          employeeId: cleanEmpId,
+          officeLocation: cleanOfficeLoc,
+          supportEmail: cleanSupportEmail,
+          responsibilities: cleanResp,
+          photo: nextPhoto,
+        };
+
+        this.#recordAudit(
+          "Self Profile Updated",
+          `${cleanName} (${role === "admin" ? "Admin" : "Teacher"})`,
+          `${role === "admin" ? "Administrator" : this.session.department || "Faculty"} profile details updated`
+        );
+        if (updatedUser) this.#persistUsers();
+        this.#persistSession();
+        this.#notify();
+        return { ok: true, profile: { ...this.session } };
+      }
+
+      // Student self-profile update (personal/contact/guardian fields only)
+      const linked = this.getLinkedStudent();
+      if (!linked) {
+        return {
+          ok: false,
+          error:
+            "Your student record is not linked yet. Ask the Admin Office to enroll your Roll No / Email first.",
+        };
+      }
+
+      const cleanEmail = String(payload.email ?? linked.email ?? "").trim();
+      const rawMobile = String(payload.mobile ?? "").trim();
+      const cleanMobile = rawMobile ? rawMobile.replace(/\D/g, "") : "";
+      const rawGPhone = String(payload.guardianPhone ?? "").trim();
+      const cleanGPhone = rawGPhone ? rawGPhone.replace(/\D/g, "") : "";
+      const cleanDob = String(payload.dob ?? "").trim();
+      const cleanGender = CampusCore.Data.GENDERS.includes(payload.gender)
+        ? payload.gender
+        : linked.gender || "Prefer not to say";
+      const cleanBlood =
+        payload.bloodGroup === "" ||
+        CampusCore.Data.BLOOD_GROUPS.includes(payload.bloodGroup)
+          ? String(payload.bloodGroup || "")
+          : linked.bloodGroup || "";
+      const cleanAddress = String(payload.address ?? "").trim();
+      const cleanGName = String(payload.guardianName ?? "").trim();
+      const cleanGRel = CampusCore.Data.GUARDIAN_RELATIONS.includes(
+        payload.guardianRelation
+      )
+        ? payload.guardianRelation
+        : linked.guardianRelation || "Guardian";
+      const nextPhoto =
+        payload.photo !== undefined
+          ? String(payload.photo || "")
+          : String(linked.photo || "");
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+        return { ok: false, error: "Please enter a valid email address." };
+      }
+      if (cleanMobile && !/^\d{10}$/.test(cleanMobile)) {
+        return { ok: false, error: "Student mobile number must be 10 digits." };
+      }
+      if (cleanGPhone && !/^\d{10}$/.test(cleanGPhone)) {
+        return { ok: false, error: "Guardian phone number must be 10 digits." };
+      }
+
+      const emailConflictStudent = this.students.find(
+        (s) =>
+          s.id !== linked.id &&
+          String(s.email || "").trim().toLowerCase() === cleanEmail.toLowerCase()
+      );
+      if (emailConflictStudent) {
+        return {
+          ok: false,
+          error: `Email "${cleanEmail}" is already assigned to ${emailConflictStudent.name}.`,
+        };
+      }
+      const emailConflictUser = this.users.find(
+        (u) =>
+          u.collegeCode === this.session.collegeCode &&
+          u.id !== this.session.id &&
+          u.email.toLowerCase() === cleanEmail.toLowerCase()
+      );
+      if (emailConflictUser) {
+        return {
+          ok: false,
+          error: `Email "${cleanEmail}" is already used by another portal account.`,
+        };
+      }
+
+      let updatedStudent = null;
+      this.students = this.students.map((s) => {
+        if (s.id !== linked.id) return s;
+        updatedStudent = this.#normalizeStudent(
+          {
+            ...s,
+            email: cleanEmail,
+            mobile: cleanMobile || s.mobile,
+            dob: cleanDob,
+            gender: cleanGender,
+            bloodGroup: cleanBlood,
+            address: cleanAddress,
+            guardianName: cleanGName,
+            guardianRelation: cleanGRel,
+            guardianPhone: cleanGPhone,
+            photo: nextPhoto,
+          },
+          s.id
+        );
+        return updatedStudent;
+      });
+
+      if (updatedStudent) {
+        let userUpdated = false;
+        this.users = this.users.map((u) => {
+          if (
+            u.id === this.session.id &&
+            u.collegeCode === this.session.collegeCode
+          ) {
+            userUpdated = true;
+            return { ...u, email: cleanEmail, phone: cleanMobile || u.phone || "" };
+          }
+          return u;
+        });
+        this.session = {
+          ...this.session,
+          email: cleanEmail,
+          phone: cleanMobile || this.session.phone || "",
+        };
+        this.#recordAudit(
+          "Self Profile Updated",
+          `${updatedStudent.name} (${updatedStudent.rollNo})`,
+          "Student updated personal & guardian details"
+        );
+        if (userUpdated) this.#persistUsers();
+        this.#persistSession();
+        this.#persistStudents();
+        this.#notify();
+      }
+      return { ok: true, student: updatedStudent };
     }
 
     updateStudent(id, payload, { skipAudit = false } = {}) {
@@ -2769,7 +3460,7 @@
       return added;
     }
 
-    importStudents(records, mode = "replace") {
+    importStudents(records, mode = "replace", sourceLabel = "file") {
       if (!this.getPermissions().canImportJson) {
         return { imported: 0, error: "Only Admins can import backup data." };
       }
@@ -2781,6 +3472,117 @@
         typeof CampusCore.Analytics?.normalizeImportedRecord === "function"
           ? CampusCore.Analytics.normalizeImportedRecord(raw)
           : raw;
+
+      const label = String(sourceLabel || "file").trim();
+
+      if (mode === "upsert") {
+        const findMatchIndex = (list, candidate) => {
+          const adm = String(candidate.admissionNo || "").trim().toLowerCase();
+          const roll = String(candidate.rollNo || "").trim().toLowerCase();
+          const email = String(candidate.email || "").trim().toLowerCase();
+          return list.findIndex((s) => {
+            if (adm && String(s.admissionNo || "").trim().toLowerCase() === adm) {
+              return true;
+            }
+            if (roll && String(s.rollNo || "").trim().toLowerCase() === roll) {
+              return true;
+            }
+            if (email && String(s.email || "").trim().toLowerCase() === email) {
+              return true;
+            }
+            return false;
+          });
+        };
+
+        const nextList = [...this.students];
+        let nextId =
+          nextList.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0) + 1;
+        let updated = 0;
+        let added = 0;
+        const touchedStudents = [];
+
+        records.forEach((raw) => {
+          const mapped = mapRaw(raw);
+          const matchIdx = findMatchIndex(nextList, mapped);
+          if (matchIdx >= 0) {
+            const existing = nextList[matchIdx];
+            const mergedRaw = {
+              ...existing,
+              ...mapped,
+              id: existing.id,
+              photo: mapped.photo || existing.photo || "",
+            };
+            if (
+              mapped.attendance !== undefined &&
+              mapped.classesAttended === undefined
+            ) {
+              delete mergedRaw.classesAttended;
+              delete mergedRaw.baseClassesAttended;
+              if (mapped.classesHeld === undefined) {
+                mergedRaw.classesHeld = existing.classesHeld || 50;
+                mergedRaw.baseClassesHeld = mergedRaw.classesHeld;
+              }
+            }
+            if (
+              mapped.paidAmount === undefined &&
+              mapped.feeStatus &&
+              mapped.feeStatus !== existing.feeStatus
+            ) {
+              delete mergedRaw.paidAmount;
+            }
+            if (
+              mapped.paidAmount !== undefined &&
+              mapped.lastPaymentAmount === undefined
+            ) {
+              delete mergedRaw.lastPaymentAmount;
+            }
+            if (
+              mapped.status &&
+              mapped.status !== "Archived" &&
+              mapped.previousStatus === undefined
+            ) {
+              mergedRaw.previousStatus = mapped.status;
+            }
+            const normalized = this.#normalizeStudent(mergedRaw, existing.id);
+            nextList[matchIdx] = normalized;
+            touchedStudents.push(normalized);
+            updated += 1;
+          } else {
+            const normalized = this.#normalizeStudent(
+              { ...mapped, id: nextId },
+              nextId
+            );
+            nextList.push(normalized);
+            touchedStudents.push(normalized);
+            nextId += 1;
+            added += 1;
+          }
+        });
+
+        if (updated > 0 || added > 0) {
+          this.#ensureBranchesFromStudents(touchedStudents);
+          this.students = nextList;
+          if (this.session?.collegeCode) {
+            this.#ensureStudentAccountsForCollege(
+              this.session.collegeCode,
+              touchedStudents
+            );
+          }
+          this.#recordAudit(
+            "Backup Restored",
+            `${updated + added} Student(s)`,
+            `Updated ${updated} and added ${added} from ${label}`
+          );
+          this.#persistStudents();
+          this.#notify();
+        }
+        return {
+          imported: updated + added,
+          updated,
+          added,
+          skipped: 0,
+        };
+      }
 
       if (mode === "merge") {
         const existingAdm = new Set(
@@ -2819,16 +3621,21 @@
         if (additions.length > 0) {
           this.#ensureBranchesFromStudents(additions);
           this.students = [...this.students, ...additions];
+          if (this.session?.collegeCode) {
+            this.#ensureStudentAccountsForCollege(this.session.collegeCode, additions);
+          }
           this.#recordAudit(
             "Backup Restored",
             `${additions.length} Student(s)`,
-            `Merged from JSON backup`
+            `Merged from ${label}`
           );
           this.#persistStudents();
           this.#notify();
         }
         return {
           imported: additions.length,
+          added: additions.length,
+          updated: 0,
           skipped: records.length - additions.length,
         };
       }
@@ -2852,21 +3659,31 @@
 
       this.#ensureBranchesFromStudents(nextList);
       this.students = nextList;
+      if (this.session?.collegeCode) {
+        this.#ensureStudentAccountsForCollege(this.session.collegeCode, nextList);
+      }
       this.selectedIds.clear();
       this.attendanceLog = {};
-      this.state.pagination = {
-        ...this.state.pagination,
-        page: 1,
+      this.clearFilters({ includeSearch: true, notify: false });
+      this.state.attendanceFilters = {
+        ...this.state.attendanceFilters,
+        branch: "",
+        batch: "",
+      };
+      this.state.feeFilters = {
+        branch: "",
+        feeStatus: "",
+        semester: "",
       };
       this.#recordAudit(
         "Backup Restored",
         `${nextList.length} Student(s)`,
-        `Replaced list from JSON backup`
+        `Replaced list from ${label}`
       );
       this.#persistAttendanceLog();
       this.#persistStudents();
       this.#notify();
-      return { imported: nextList.length, skipped: 0 };
+      return { imported: nextList.length, updated: 0, added: nextList.length, skipped: 0 };
     }
 
     toggleSelectStudent(id) {
@@ -3071,6 +3888,7 @@
         ![
           "overview",
           "admin-panel",
+          "admin-accounts",
           "teacher-panel",
           "student-portal",
           "notices",

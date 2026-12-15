@@ -4,6 +4,7 @@
   const VIEW_TITLES = {
     overview: "Dashboard",
     "admin-panel": "Admin Console",
+    "admin-accounts": "Portal Accounts",
     "teacher-panel": "Teacher Workspace",
     "student-portal": "Student Portal",
     notices: "Campus Notices",
@@ -48,6 +49,20 @@
     return `<button type="button" class="pill pill-locked" data-open-auth="true" title="Sign in as Teacher or Admin to view">${LOCK_ICON_SVG} ${escapeHtml(label)}</button>`;
   }
 
+  function getCollegeBranding() {
+    const session = CampusCore.Store.session || {};
+    const settings = CampusCore.Store.settings || CampusCore.Data.DEFAULT_SETTINGS;
+    const name = settings.campusName || session.collegeName || "CampusCore";
+    const code = session.collegeCode || "";
+    const year = settings.academicYear || "2026–27";
+    return {
+      name,
+      code,
+      year,
+      label: code ? `${name} (${code})` : name,
+    };
+  }
+
   function getInitials(name) {
     const parts = String(name || "")
       .trim()
@@ -58,10 +73,18 @@
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
 
-  function renderAvatar(student, branchMeta, extraClass = "") {
+  function renderAvatar(
+    student,
+    branchMeta,
+    extraClass = "",
+    { zoomable = false, subtitle = "" } = {}
+  ) {
     const cls = extraClass ? `avatar ${extraClass}` : "avatar";
     if (student.photo) {
-      return `<div class="${cls} avatar-has-photo"><img src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name)}" class="avatar-img" /></div>`;
+      const zoomAttrs = zoomable
+        ? ` role="button" tabindex="0" data-zoom-photo="${escapeHtml(student.photo)}" data-zoom-name="${escapeHtml(student.name || "Profile")}" data-zoom-sub="${escapeHtml(subtitle)}" title="Click to view full photo"`
+        : "";
+      return `<div class="${cls} avatar-has-photo${zoomable ? " avatar-zoomable" : ""}"${zoomAttrs}><img src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name || "Profile")}" class="avatar-img" /></div>`;
     }
     return `<div class="${cls}" style="background:${branchMeta.gradient}">${getInitials(student.name)}</div>`;
   }
@@ -203,35 +226,234 @@
     }
 
     const authBtn = document.getElementById("auth-status-btn");
+    const triggerAvatar = document.getElementById("profile-trigger-avatar");
+    const triggerName = document.getElementById("profile-trigger-name");
+    const triggerRole = document.getElementById("profile-trigger-role");
+    const popoverEl = document.getElementById("profile-popover");
+
+    const linkedStudent = permissions.isStudent ? state.linkedStudent : null;
+    const activePhoto =
+      (permissions.isStudent && linkedStudent?.photo) || session.photo || "";
+    const displayName =
+      session.role === "guest" ? "Guest" : session.name || "User";
+    const initials = getInitials(displayName);
+    const roleClass =
+      session.role === "admin"
+        ? "pill-emerald"
+        : session.role === "teacher"
+          ? "pill-cyan"
+          : session.role === "student"
+            ? "pill-indigo"
+            : "pill-amber";
+    const roleLabel =
+      session.role === "admin"
+        ? "College Admin"
+        : session.role === "teacher"
+          ? `Teacher · ${session.department && session.department !== "All" ? CampusCore.Data.getBranchMeta(session.department).code : "Faculty"}`
+          : session.role === "student"
+            ? linkedStudent?.rollNo || session.rollNo || "Student"
+            : "Portal Sign In";
+
+    const avatarGradient =
+      session.role === "admin"
+        ? "linear-gradient(135deg, #10B981, #059669)"
+        : session.role === "teacher"
+          ? "linear-gradient(135deg, #06B6D4, #4F46E5)"
+          : "linear-gradient(135deg, #4F46E5, #7C3AED)";
+
+    if (triggerAvatar) {
+      triggerAvatar.style.background = activePhoto ? "transparent" : avatarGradient;
+      triggerAvatar.innerHTML = activePhoto
+        ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(displayName)}" />`
+        : escapeHtml(initials);
+    }
+    if (triggerName) triggerName.textContent = displayName;
+    if (triggerRole) triggerRole.textContent = roleLabel;
     if (authBtn) {
-      const roleClass =
-        session.role === "admin"
-          ? "pill-emerald"
-          : session.role === "teacher"
-            ? "pill-cyan"
-            : session.role === "student"
-              ? "pill-indigo"
-              : "pill-amber";
-      const roleLabel =
-        session.role === "admin"
-          ? "Admin"
-          : session.role === "teacher"
-            ? `Teacher · ${session.department && session.department !== "All" ? CampusCore.Data.getBranchMeta(session.department).code : "All"}`
-            : session.role === "student"
-              ? "Student"
-              : "Guest";
-      const actionLabel =
-        session.role === "guest" ? "Portal Sign In" : session.name;
-      authBtn.classList.toggle("is-badge-only", !permissions.isGuest);
-      authBtn.innerHTML = `
-        <span class="pill ${roleClass} role-chip-pill">${escapeHtml(roleLabel)}</span>
-        <span class="auth-btn-label btn-label-hide-sm">${escapeHtml(actionLabel)}</span>
-      `;
+      authBtn.title = permissions.isGuest
+        ? "Sign in to CampusCore Portal"
+        : `${displayName} (${roleLabel}) — View Profile & Account`;
     }
 
-    const topbarSignoutBtn = document.getElementById("topbar-signout-btn");
-    if (topbarSignoutBtn) {
-      topbarSignoutBtn.hidden = permissions.isGuest;
+    if (popoverEl) {
+      if (permissions.isGuest) {
+        popoverEl.hidden = true;
+        popoverEl.innerHTML = "";
+        if (authBtn) authBtn.setAttribute("aria-expanded", "false");
+      } else {
+        const detailRows = [];
+        detailRows.push({
+          label: "College",
+          value: session.collegeName || "—",
+        });
+        detailRows.push({
+          label: "College Code",
+          value: session.collegeCode || "—",
+          mono: true,
+        });
+
+        if (permissions.isAdmin) {
+          if (session.employeeId) {
+            detailRows.push({ label: "Employee ID", value: session.employeeId, mono: true });
+          }
+          if (session.designation) {
+            detailRows.push({ label: "Designation", value: session.designation });
+          }
+          if (session.qualification) {
+            detailRows.push({ label: "Qualification", value: session.qualification });
+          }
+          detailRows.push({
+            label: "Phone",
+            value: session.phone || "Not added yet",
+            mono: Boolean(session.phone),
+          });
+          if (session.supportEmail) {
+            detailRows.push({ label: "Desk Email", value: session.supportEmail });
+          }
+          if (session.officeLocation) {
+            detailRows.push({ label: "Office Wing", value: session.officeLocation });
+          }
+          if (session.officeHours) {
+            detailRows.push({ label: "Visiting Hours", value: session.officeHours });
+          }
+        } else if (permissions.isTeacher) {
+          detailRows.push({
+            label: "Department",
+            value: session.department || "All Departments",
+          });
+          if (session.designation) {
+            detailRows.push({ label: "Designation", value: session.designation });
+          }
+          if (session.qualification) {
+            detailRows.push({ label: "Qualification", value: session.qualification });
+          }
+          detailRows.push({
+            label: "Phone",
+            value: session.phone || "Not added yet",
+            mono: Boolean(session.phone),
+          });
+          if (session.specialization) {
+            detailRows.push({ label: "Subjects", value: session.specialization });
+          }
+          if (session.officeHours) {
+            detailRows.push({ label: "Cabin / Hours", value: session.officeHours });
+          }
+        } else if (permissions.isStudent) {
+          if (linkedStudent) {
+            detailRows.push({
+              label: "Roll No",
+              value: linkedStudent.rollNo,
+              mono: true,
+            });
+            detailRows.push({
+              label: "Branch",
+              value: linkedStudent.branch,
+            });
+            detailRows.push({
+              label: "Course",
+              value: linkedStudent.course,
+            });
+            detailRows.push({
+              label: "Semester",
+              value: linkedStudent.semester,
+            });
+            detailRows.push({
+              label: "CGPA",
+              value: Number(linkedStudent.cgpa).toFixed(2),
+              mono: true,
+            });
+            detailRows.push({
+              label: "Attendance",
+              value: `${linkedStudent.attendance}%`,
+              mono: true,
+            });
+            detailRows.push({
+              label: "Mobile",
+              value: linkedStudent.mobile || "Not added yet",
+              mono: Boolean(linkedStudent.mobile),
+            });
+            if (linkedStudent.guardianName) {
+              detailRows.push({
+                label: "Guardian",
+                value: linkedStudent.guardianName,
+              });
+            }
+          } else {
+            detailRows.push({
+              label: "Roll No",
+              value: session.rollNo || "Record linking pending",
+              mono: Boolean(session.rollNo),
+            });
+          }
+        }
+
+        const canEditThisProfile =
+          permissions.isAdmin || permissions.isTeacher || Boolean(linkedStudent);
+        const isAdminPreviewing = Boolean(auth.isAdminPreview && auth.adminSupervisor);
+
+        popoverEl.innerHTML = `
+          <div class="profile-popover-head">
+            <div
+              class="profile-popover-avatar${activePhoto ? " avatar-zoomable" : ""}"
+              style="background:${activePhoto ? "transparent" : avatarGradient};"
+              ${
+                activePhoto
+                  ? `role="button" tabindex="0" data-zoom-photo="${escapeHtml(activePhoto)}" data-zoom-name="${escapeHtml(displayName)}" data-zoom-sub="${escapeHtml(roleLabel)}" title="Click to view full photo"`
+                  : ""
+              }
+            >
+              ${
+                activePhoto
+                  ? `<img src="${escapeHtml(activePhoto)}" alt="${escapeHtml(displayName)}" />`
+                  : escapeHtml(initials)
+              }
+            </div>
+            <div class="profile-popover-identity">
+              <div class="profile-popover-name">${escapeHtml(displayName)}</div>
+              <div class="profile-popover-email">${escapeHtml(linkedStudent?.email || session.email || "—")}</div>
+              <div style="margin-top:5px;">
+                <span class="pill ${roleClass}" style="font-size:10.5px; padding:2px 8px;">${escapeHtml(roleLabel)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-popover-details">
+            ${detailRows
+              .map(
+                (row) => `
+                <div class="profile-detail-row">
+                  <span class="profile-detail-label">${escapeHtml(row.label)}</span>
+                  <span class="profile-detail-val ${row.mono ? "mono" : ""}" title="${escapeHtml(row.value)}">${escapeHtml(row.value)}</span>
+                </div>`
+              )
+              .join("")}
+          </div>
+
+          <div class="profile-popover-actions">
+            ${
+              canEditThisProfile
+                ? `<button type="button" class="profile-menu-item" role="menuitem" data-profile-action="edit">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    <span>Edit Profile Details</span>
+                  </button>`
+                : ""
+            }
+            ${
+              isAdminPreviewing
+                ? `<button type="button" class="profile-menu-item is-accent" role="menuitem" data-profile-action="return-admin">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    <span>Return to Admin Console</span>
+                  </button>`
+                : ""
+            }
+            <div class="profile-menu-divider" role="separator"></div>
+            <button type="button" class="profile-menu-item is-danger" role="menuitem" data-profile-action="logout">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        `;
+      }
     }
 
     const portalLabel = document.getElementById("sidebar-portal-label");
@@ -251,6 +473,7 @@
     };
 
     toggleShow("sidebar-nav-admin", permissions.canViewAdminPortal);
+    toggleShow("sidebar-nav-admin-accounts", permissions.canManageAccounts);
     toggleShow("sidebar-nav-teacher", permissions.canViewTeacherPortal);
     toggleShow("sidebar-nav-student", permissions.canViewStudentPortal);
     toggleShow("sidebar-nav-overview", Boolean(permissions.canViewOverview));
@@ -273,12 +496,13 @@
     const viewSwitcher = document.querySelector(".view-switcher");
     if (viewSwitcher) viewSwitcher.hidden = permissions.isStudent;
 
-    toggleShow("enroll-student-btn", permissions.canAddStudent);
     toggleShow("empty-enroll-btn", permissions.canAddStudent);
     toggleShow("topbar-export-csv-btn", permissions.canExportData);
-    toggleShow("topbar-json-btn", permissions.canImportJson);
     toggleShow("export-csv-btn", permissions.canExportData);
     toggleShow("analytics-export-btn", permissions.canExportData);
+    toggleShow("attendance-export-btn", permissions.canExportData);
+    toggleShow("fees-export-btn", permissions.canViewFeeRecords);
+    toggleShow("teacher-export-btn", permissions.canExportData);
     toggleShow("open-add-branch-btn", permissions.canAddBranch);
     toggleShow("attendance-mark-all-btn", permissions.isStaff);
     toggleShow("open-post-notice-btn", permissions.canPostNotice);
@@ -286,6 +510,9 @@
 
     const auditBadge = document.getElementById("sidebar-audit-badge");
     if (auditBadge) auditBadge.textContent = (state.auditLog || []).length;
+
+    const accountsBadge = document.getElementById("sidebar-accounts-badge");
+    if (accountsBadge) accountsBadge.textContent = (state.accountsDirectory || []).length;
 
     const noticesBadge = document.getElementById("sidebar-notices-badge");
     if (noticesBadge) noticesBadge.textContent = (state.notices || []).length;
@@ -368,9 +595,13 @@
     shell.classList.toggle("compact-mode", Boolean(state.settings?.compactMode));
     if (collapseBtn) {
       collapseBtn.setAttribute("aria-expanded", String(!state.sidebarCollapsed));
-      collapseBtn.title = state.sidebarCollapsed
+      const collapseLabel = state.sidebarCollapsed
         ? "Expand sidebar"
         : "Collapse sidebar";
+      collapseBtn.dataset.tooltip = collapseLabel;
+      if (!collapseBtn.dataset.nativeTitleSuppressed) {
+        collapseBtn.title = collapseLabel;
+      }
     }
 
     const themeToggleBtn = document.getElementById("theme-toggle-btn");
@@ -398,6 +629,7 @@
     [
       "overview",
       "admin-panel",
+      "admin-accounts",
       "teacher-panel",
       "student-portal",
       "notices",
@@ -1254,12 +1486,20 @@
 
             <div class="sg-details-grid">
               <div class="sg-detail-item">
-                <div class="sg-detail-label">Branch &amp; Course</div>
-                <div class="sg-detail-value">${escapeHtml(branchMeta.shortName)} &bull; ${escapeHtml(s.course)}</div>
+                <div class="sg-detail-label">Branch</div>
+                <div class="sg-detail-value">${escapeHtml(branchMeta.shortName)}</div>
               </div>
               <div class="sg-detail-item">
-                <div class="sg-detail-label">Batch &amp; Fees</div>
-                <div class="sg-detail-value"><span class="mono">${escapeHtml(s.batch)}</span> &bull; ${isGuest ? renderLockedBadge("Staff Only") : renderFeePill(s.feeStatus)}</div>
+                <div class="sg-detail-label">Course</div>
+                <div class="sg-detail-value">${escapeHtml(s.course)}</div>
+              </div>
+              <div class="sg-detail-item">
+                <div class="sg-detail-label">Batch</div>
+                <div class="sg-detail-value mono">${escapeHtml(s.batch)}</div>
+              </div>
+              <div class="sg-detail-item">
+                <div class="sg-detail-label">Fee Status</div>
+                <div class="sg-detail-value">${isGuest ? renderLockedBadge("Staff Only") : renderFeePill(s.feeStatus)}</div>
               </div>
               <div class="sg-detail-item">
                 <div class="sg-detail-label">Phone</div>
@@ -1968,9 +2208,14 @@
     const emailDisplay = isGuest ? maskEmail(student.email) : student.email;
     const phoneDisplay = isGuest ? maskPhone(student.mobile) : student.mobile;
 
+    const college = getCollegeBranding();
     document.getElementById("detail-modal-header").innerHTML = `
-      ${renderAvatar(student, branchMeta, "avatar-detail")}
+      ${renderAvatar(student, branchMeta, "avatar-detail", {
+        zoomable: true,
+        subtitle: `${student.rollNo} · ${student.branch}`,
+      })}
       <div>
+        <div class="drawer-kicker" style="margin-bottom:2px;">${escapeHtml(college.label)} &bull; ${escapeHtml(college.year)}</div>
         <h2 class="modal-title" id="detail-modal-name">${escapeHtml(student.name)}</h2>
         <div class="sg-roll">${escapeHtml(student.rollNo)} &bull; ${escapeHtml(student.semester)} &bull; ${escapeHtml(branchMeta.shortName)}</div>
       </div>
@@ -2024,28 +2269,48 @@
             ${
               isGuest
                 ? `${renderLockedBadge("Fee & Standing Locked")}
-                   <span class="pill ${branchMeta.pillClass}">${escapeHtml(student.course)} &bull; ${escapeHtml(student.batch)}</span>`
+                   <span class="pill ${branchMeta.pillClass}">${escapeHtml(student.course)}</span>
+                   <span class="pill pill-indigo mono">${escapeHtml(student.batch)}</span>
+                   <span class="pill pill-cyan">${escapeHtml(student.semester)}</span>`
                 : `<span class="pill ${standingPill}">${standing}</span>
                    ${renderFeePill(student.feeStatus)}
-                   <span class="pill ${branchMeta.pillClass}">${escapeHtml(student.course)} &bull; ${escapeHtml(student.batch)}</span>`
+                   <span class="pill ${branchMeta.pillClass}">${escapeHtml(student.course)}</span>
+                   <span class="pill pill-indigo mono">${escapeHtml(student.batch)}</span>
+                   <span class="pill pill-cyan">${escapeHtml(student.semester)}</span>`
             }
           </div>
         </div>
       </div>
 
-      <div class="detail-grid">
+      <div class="detail-grid detail-grid-3">
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Admission No &amp; Batch</div>
-          <div class="detail-stat-val mono">${escapeHtml(student.admissionNo || "—")} &bull; ${escapeHtml(student.batch)}</div>
+          <div class="detail-stat-label">Admission No</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.admissionNo || "—")}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Department &amp; Program</div>
-          <div class="detail-stat-val">${escapeHtml(student.branch)} (${escapeHtml(student.course)} &bull; ${escapeHtml(student.semester)})</div>
+          <div class="detail-stat-label">Roll No</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.rollNo || "—")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Department / Branch</div>
+          <div class="detail-stat-val">${escapeHtml(student.branch)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Course</div>
+          <div class="detail-stat-val">${escapeHtml(student.course)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Semester</div>
+          <div class="detail-stat-val">${escapeHtml(student.semester)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Academic Batch</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.batch || "—")}</div>
         </div>
         <div class="detail-stat-box">
           <div class="detail-stat-label">Email Address</div>
           <div class="copy-inline-row">
-            <span class="detail-stat-val" style="margin-top:0;">${escapeHtml(emailDisplay)}</span>
+            <span class="detail-stat-val" style="margin-top:0; font-size:13px;">${escapeHtml(emailDisplay)}</span>
             ${
               isGuest
                 ? ""
@@ -2079,29 +2344,53 @@
           </div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Personal Info</div>
-          <div class="detail-stat-val">
-            ${escapeHtml(isGuest ? "Staff Only" : `${student.gender || "—"} · ${student.bloodGroup || "Blood N/A"} · ${student.category || "General"}`)}
-          </div>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">
-            DOB: <span class="mono">${escapeHtml(isGuest ? "••••-••-••" : (student.dob ? formatIsoDateLabel(student.dob) : "Not provided"))}</span>
-          </div>
+          <div class="detail-stat-label">Date of Birth</div>
+          <div class="detail-stat-val mono">${escapeHtml(isGuest ? "••••-••-••" : (student.dob ? formatIsoDateLabel(student.dob) : "Not provided"))}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Campus &amp; Scholarship</div>
-          <div class="detail-stat-val">${escapeHtml(student.hostelStatus || "Day Scholar")} &bull; ${escapeHtml(student.scholarship || "None")}</div>
-          <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">
-            Admitted: <span class="mono">${escapeHtml(student.admissionDate ? formatIsoDateLabel(student.admissionDate) : "—")}</span> &bull; Backlogs: <span class="mono">${isGuest ? "•" : (student.backlogs ?? 0)}</span>
-          </div>
+          <div class="detail-stat-label">Gender</div>
+          <div class="detail-stat-val">${escapeHtml(isGuest ? "Staff Only" : (student.gender || "—"))}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Guardian &amp; Emergency Contact</div>
-          <div class="detail-stat-val">
-            ${escapeHtml(student.guardianName || "Not provided")}
-            <span class="id-sub" style="margin-left:4px;">(${escapeHtml(student.guardianRelation || "Guardian")})</span>
-          </div>
-          <div class="copy-inline-row" style="margin-top:4px;">
-            <span class="mono" style="font-size:12px; color:var(--text-secondary);">
+          <div class="detail-stat-label">Blood Group</div>
+          <div class="detail-stat-val mono">${escapeHtml(isGuest ? "—" : (student.bloodGroup || "Not provided"))}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Admission Category</div>
+          <div class="detail-stat-val">${escapeHtml(isGuest ? "Staff Only" : (student.category || "General"))}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Hostel Status</div>
+          <div class="detail-stat-val">${escapeHtml(student.hostelStatus || "Day Scholar")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Scholarship</div>
+          <div class="detail-stat-val">${escapeHtml(student.scholarship || "None")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Admission Date</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.admissionDate ? formatIsoDateLabel(student.admissionDate) : "—")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Active Backlogs</div>
+          <div class="detail-stat-val mono">${isGuest ? "•" : (student.backlogs ?? 0)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Fee Balance Due</div>
+          <div class="detail-stat-val mono">${isGuest ? "Staff Only" : formatCurrency(student.balanceDue)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Guardian Name</div>
+          <div class="detail-stat-val">${escapeHtml(student.guardianName || "Not provided")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Guardian Relation</div>
+          <div class="detail-stat-val">${escapeHtml(student.guardianRelation || "Guardian")}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Guardian Phone</div>
+          <div class="copy-inline-row">
+            <span class="detail-stat-val mono" style="margin-top:0;">
               ${escapeHtml(isGuest ? maskPhone(student.guardianPhone) : (student.guardianPhone || "—"))}
             </span>
             ${
@@ -2118,17 +2407,20 @@
             }
           </div>
         </div>
-        <div class="detail-stat-box">
-          <div class="detail-stat-label">Address &amp; Remarks</div>
-          <div class="detail-stat-val" style="font-size:12.5px; line-height:1.4;">
+        <div class="detail-stat-box ${!isGuest && student.remarks ? "detail-span-2" : "detail-span-full"}">
+          <div class="detail-stat-label">Residential Address</div>
+          <div class="detail-stat-val" style="font-size:13px; line-height:1.4;">
             ${escapeHtml(isGuest ? "Hidden in Guest Mode" : (student.address || "Not provided"))}
           </div>
-          ${
-            !isGuest && student.remarks
-              ? `<div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Note: ${escapeHtml(student.remarks)}</div>`
-              : ""
-          }
         </div>
+        ${
+          !isGuest && student.remarks
+            ? `<div class="detail-stat-box">
+                <div class="detail-stat-label">Remarks / Note</div>
+                <div class="detail-stat-val" style="font-size:13px; line-height:1.4;">${escapeHtml(student.remarks)}</div>
+              </div>`
+            : ""
+        }
       </div>
       ${
         isGuest
@@ -2482,6 +2774,13 @@
     `;
   }
 
+  let adminAccountsPage = 1;
+  const ADMIN_ACCOUNTS_PAGE_SIZE = 8;
+
+  function setAdminAccountsPage(page) {
+    adminAccountsPage = Math.max(1, Number(page) || 1);
+  }
+
   function renderAdminPanel(state, fullMetrics) {
     const perms = state.auth?.permissions || CampusCore.Store.getPermissions();
     if (!perms.isAdmin) return;
@@ -2503,7 +2802,27 @@
       admin: accounts.filter((a) => a.role === "admin").length,
       teacher: accounts.filter((a) => a.role === "teacher").length,
       student: accounts.filter((a) => a.role === "student").length,
+      blocked: accounts.filter((a) => a.isBlocked).length,
     };
+
+    const roleTabs = document.getElementById("admin-accounts-role-tabs");
+    const activeFilterVal = String(document.getElementById("admin-accounts-filter")?.value || "all");
+    if (roleTabs) {
+      const labels = {
+        all: `All Accounts (${accounts.length})`,
+        admin: `Admins (${roleCounts.admin})`,
+        teacher: `Teachers (${roleCounts.teacher})`,
+        student: `Students (${roleCounts.student})`,
+        blocked: `Blocked (${roleCounts.blocked})`,
+      };
+      roleTabs.querySelectorAll("[data-acc-role-tab]").forEach((btn) => {
+        const key = btn.dataset.accRoleTab;
+        if (labels[key]) btn.textContent = labels[key];
+        const isActive = key === activeFilterVal;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+    }
 
     const kpisEl = document.getElementById("admin-panel-kpis");
     if (kpisEl) {
@@ -2519,7 +2838,7 @@
           <div class="kpi-foot"><span>Collected: ${formatCurrency(fullMetrics.totalCollected)}</span></div>
         </article>
         <article class="kpi-card" style="--kpi-accent: var(--accent-emerald); --kpi-top-grad: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); --kpi-icon-bg: var(--accent-emerald-soft);">
-          <div class="kpi-top"><span class="kpi-label">Portal Accounts</span><span class="pill pill-emerald mono">${accounts.length} Total</span></div>
+          <div class="kpi-top"><span class="kpi-label">Portal Accounts</span><span class="pill ${roleCounts.blocked > 0 ? "pill-rose" : "pill-emerald"} mono">${roleCounts.blocked > 0 ? `${roleCounts.blocked} Blocked` : `${accounts.length} Total`}</span></div>
           <div class="kpi-value">${accounts.length}</div>
           <div class="kpi-foot"><span>${roleCounts.admin} Admin &bull; ${roleCounts.teacher} Teacher &bull; ${roleCounts.student} Student</span></div>
         </article>
@@ -2528,6 +2847,79 @@
           <div class="kpi-value">${(state.notices || []).length}</div>
           <div class="kpi-foot"><span>Academic Year: ${escapeHtml(settings.academicYear || "2026–27")}</span></div>
         </article>
+      `;
+    }
+
+    const adminProfileCard = document.getElementById("admin-profile-card");
+    if (adminProfileCard) {
+      const avatarHtml = renderAvatar(
+        { name: session.name || "Admin", photo: session.photo || "" },
+        { gradient: "linear-gradient(135deg, #10B981, #059669)" },
+        "avatar-detail",
+        {
+          zoomable: true,
+          subtitle: session.designation || "College Administrator",
+        }
+      );
+      adminProfileCard.innerHTML = `
+        <header class="card-header">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            ${avatarHtml}
+            <div style="min-width:0;">
+              <h2 class="card-title">College Administrator Profile</h2>
+              <p class="card-subtitle">Official administrative authority &amp; campus contact directory</p>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary-sm" data-open-self-profile="true">
+            Edit Admin Details
+          </button>
+        </header>
+        <div class="detail-grid detail-grid-3">
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Administrator Name</div>
+            <div class="detail-stat-val">${escapeHtml(session.name || "—")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Employee / Admin ID</div>
+            <div class="detail-stat-val mono">${escapeHtml(session.employeeId || "Not assigned")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Designation</div>
+            <div class="detail-stat-val">${escapeHtml(session.designation || "College Administrator")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Qualification</div>
+            <div class="detail-stat-val">${escapeHtml(session.qualification || "Not added")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Official Phone</div>
+            <div class="detail-stat-val mono">${escapeHtml(session.phone || "Not added")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Desk / Support Email</div>
+            <div class="detail-stat-val" style="font-size:13px;">${escapeHtml(session.supportEmail || session.email || "—")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Office / Wing</div>
+            <div class="detail-stat-val">${escapeHtml(session.officeLocation || "Main Admin Block")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Visiting Hours</div>
+            <div class="detail-stat-val">${escapeHtml(session.officeHours || "Not added")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Login Email</div>
+            <div class="detail-stat-val mono" style="font-size:12.5px;">${escapeHtml(session.email || "—")}</div>
+          </div>
+          ${
+            session.responsibilities
+              ? `<div class="detail-stat-box detail-span-full">
+                  <div class="detail-stat-label">Governance &amp; Responsibilities</div>
+                  <div class="detail-stat-val" style="font-size:13px;">${escapeHtml(session.responsibilities)}</div>
+                </div>`
+              : ""
+          }
+        </div>
       `;
     }
 
@@ -2642,15 +3034,77 @@
     }
 
     const accCount = document.getElementById("admin-accounts-count");
-    if (accCount) accCount.textContent = `${accounts.length} Account${accounts.length === 1 ? "" : "s"}`;
+    if (accCount) {
+      accCount.textContent =
+        roleCounts.blocked > 0
+          ? `${accounts.length} Accounts · ${roleCounts.blocked} Blocked`
+          : `${accounts.length} Account${accounts.length === 1 ? "" : "s"}`;
+    }
+
+    const syncStudentsBtn = document.getElementById("admin-sync-students-btn");
+    if (syncStudentsBtn) {
+      const accEmails = new Set(accounts.map((a) => String(a.email || "").toLowerCase()));
+      const accRolls = new Set(
+        accounts.filter((a) => a.rollNo).map((a) => String(a.rollNo || "").toLowerCase())
+      );
+      const missingCount = (state.students || []).filter((s) => {
+        const em = String(s.email || "").trim().toLowerCase();
+        const rl = String(s.rollNo || "").trim().toLowerCase();
+        return em && !accEmails.has(em) && !(rl && accRolls.has(rl));
+      }).length;
+      syncStudentsBtn.textContent =
+        missingCount > 0 ? `Sync Student Logins (+${missingCount})` : "Student Logins Synced";
+      syncStudentsBtn.disabled = missingCount === 0;
+    }
+
+    const searchQuery = String(document.getElementById("admin-accounts-search")?.value || "")
+      .trim()
+      .toLowerCase();
+    const roleFilter = String(document.getElementById("admin-accounts-filter")?.value || "all");
+    const roleRank = { admin: 0, teacher: 1, student: 2 };
+    const filteredAccounts = accounts
+      .filter((u) => {
+        if (roleFilter === "blocked" && !u.isBlocked) return false;
+        if (["admin", "teacher", "student"].includes(roleFilter) && u.role !== roleFilter) {
+          return false;
+        }
+        if (!searchQuery) return true;
+        const haystack = [
+          u.name,
+          u.email,
+          u.rollNo,
+          u.employeeId,
+          u.id,
+          u.department,
+          u.role,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(searchQuery);
+      })
+      .sort((a, b) => {
+        const rankDiff = (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9);
+        if (rankDiff !== 0) return rankDiff;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
+    const totalAccPages = Math.max(1, Math.ceil(filteredAccounts.length / ADMIN_ACCOUNTS_PAGE_SIZE));
+    if (adminAccountsPage > totalAccPages) adminAccountsPage = totalAccPages;
+    const accStart = (adminAccountsPage - 1) * ADMIN_ACCOUNTS_PAGE_SIZE;
+    const pageAccounts = filteredAccounts.slice(accStart, accStart + ADMIN_ACCOUNTS_PAGE_SIZE);
 
     const accBody = document.getElementById("admin-accounts-table-body");
     if (accBody) {
-      if (accounts.length === 0) {
-        accBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-muted);">No accounts registered yet.</td></tr>`;
+      if (pageAccounts.length === 0) {
+        accBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">${
+          accounts.length === 0
+            ? "No accounts registered yet."
+            : "No portal accounts match your search or filter."
+        }</td></tr>`;
       } else {
         const currentId = state.auth?.session?.id;
-        accBody.innerHTML = accounts
+        accBody.innerHTML = pageAccounts
           .map((u) => {
             const rolePill =
               u.role === "admin"
@@ -2662,40 +3116,57 @@
               u.role === "teacher"
                 ? u.department || "All"
                 : u.role === "student"
-                  ? u.rollNo || "Student"
+                  ? u.department || "Student"
                   : "Full Campus";
+            const userIdCode =
+              u.role === "student"
+                ? u.rollNo || u.id
+                : u.employeeId || u.id;
             const isSelf = u.id === currentId;
+            const isBlocked = Boolean(u.isBlocked);
             const hasPwd = Boolean(u.portalPassword);
             const credHtml = hasPwd
               ? `
                 <div class="admin-cred-cell">
                   <span class="admin-cred-value" data-account-pwd-display="${escapeHtml(u.id)}" data-pwd="${escapeHtml(u.portalPassword)}" data-revealed="false">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
                   <button type="button" class="admin-cred-btn" data-toggle-account-pwd="${escapeHtml(u.id)}" title="Show / Hide Password">Show</button>
-                  <button type="button" class="admin-cred-btn" data-copy-credentials="${escapeHtml(u.id)}" title="Copy login credentials (College Code, Email/Roll, Password)">Copy</button>
+                  <button type="button" class="admin-cred-btn" data-copy-credentials="${escapeHtml(u.id)}" title="Copy College Code, User ID & Password">Copy</button>
+                  <button type="button" class="admin-cred-btn" data-reset-account-pwd="${escapeHtml(u.id)}" title="Reset or change password">Reset</button>
                 </div>
               `
-              : `<span style="font-size:11.5px; color:var(--text-muted);">Set new via Reset</span>`;
+              : `
+                <div class="admin-cred-cell">
+                  <span class="admin-cred-missing">Legacy login</span>
+                  <button type="button" class="admin-cred-btn" data-reset-account-pwd="${escapeHtml(u.id)}" title="Set visible password for this user">Set Password</button>
+                </div>
+              `;
             return `
-              <tr>
+              <tr class="${isBlocked ? "admin-account-row-blocked" : ""}">
                 <td>
                   <div style="font-weight:600;">${escapeHtml(u.name)}</div>
-                  <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(u.email)}</div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(u.email)}</div>
+                </td>
+                <td>
+                  <span class="mono admin-userid-chip">${escapeHtml(userIdCode)}</span>
                 </td>
                 <td>
                   <span class="pill ${rolePill}">${escapeHtml(u.role.toUpperCase())}</span>
-                  <div class="course-meta">${escapeHtml(scopeText)}</div>
+                  <div class="course-meta" style="margin-top:4px;">${escapeHtml(scopeText)}</div>
+                </td>
+                <td>
+                  <span class="pill ${isBlocked ? "pill-rose" : "pill-emerald"}" style="font-size:11px;">${isBlocked ? "Blocked" : "Active"}</span>
                 </td>
                 <td>${credHtml}</td>
                 <td class="td-actions">
-                  <div class="row-actions">
+                  <div class="row-actions row-actions-inline">
                     ${
                       isSelf
                         ? `<span class="pill pill-emerald" style="font-size:11px;">You</span>`
                         : `${
                             u.role === "teacher" || u.role === "student"
-                              ? `<button type="button" class="btn-secondary-sm" style="height:28px; padding:0 9px; font-size:11.5px;" data-access-account="${escapeHtml(u.id)}" title="Open ${escapeHtml(u.name)}'s portal">Open Panel</button>`
+                              ? `<button type="button" class="btn-secondary-sm" style="height:28px; padding:0 9px; font-size:11.5px;" data-access-account="${escapeHtml(u.id)}" ${isBlocked ? "disabled" : ""} title="${isBlocked ? "Unblock user first to open panel" : `Open ${escapeHtml(u.name)}'s portal`}">Open Panel</button>`
                               : ""
-                          }<button type="button" class="btn-danger-sm" style="height:28px; padding:0 9px; font-size:11.5px;" data-delete-account="${escapeHtml(u.id)}">Remove</button>`
+                          }<button type="button" class="${isBlocked ? "btn-restore-sm" : "btn-warn-sm"}" style="height:28px; padding:0 9px; font-size:11.5px;" data-toggle-block-account="${escapeHtml(u.id)}" title="${isBlocked ? "Restore login access" : "Block portal login access"}">${isBlocked ? "Unblock" : "Block"}</button><button type="button" class="btn-danger-sm" style="height:28px; padding:0 9px; font-size:11.5px;" data-delete-account="${escapeHtml(u.id)}">Remove</button>`
                     }
                   </div>
                 </td>
@@ -2703,6 +3174,26 @@
             `;
           })
           .join("");
+      }
+    }
+
+    const accPag = document.getElementById("admin-accounts-pagination");
+    if (accPag) {
+      if (filteredAccounts.length <= ADMIN_ACCOUNTS_PAGE_SIZE) {
+        accPag.innerHTML =
+          filteredAccounts.length > 0
+            ? `<span class="admin-accounts-pag-info">Showing ${filteredAccounts.length} of ${accounts.length} account(s)</span>`
+            : "";
+      } else {
+        const endIdx = Math.min(filteredAccounts.length, accStart + pageAccounts.length);
+        accPag.innerHTML = `
+          <span class="admin-accounts-pag-info">Showing ${accStart + 1}–${endIdx} of ${filteredAccounts.length} filtered (${accounts.length} total)</span>
+          <div class="admin-accounts-pag-btns">
+            <button type="button" class="btn-secondary-sm" data-acc-page="${adminAccountsPage - 1}" ${adminAccountsPage <= 1 ? "disabled" : ""}>Prev</button>
+            <span class="mono" style="font-size:12px; color:var(--text-secondary);">Page ${adminAccountsPage} / ${totalAccPages}</span>
+            <button type="button" class="btn-secondary-sm" data-acc-page="${adminAccountsPage + 1}" ${adminAccountsPage >= totalAccPages ? "disabled" : ""}>Next</button>
+          </div>
+        `;
       }
     }
   }
@@ -2727,6 +3218,19 @@
         : "0.00";
     const lowAttCount = deptStudents.filter((s) => s.attendance < minAttPct).length;
 
+    const teacherAvatarEl = document.getElementById("teacher-workspace-avatar");
+    if (teacherAvatarEl) {
+      const branchMeta = CampusCore.Data.getBranchMeta(dept || "Computer Science");
+      teacherAvatarEl.innerHTML = renderAvatar(
+        { name: session.name || "Faculty", photo: session.photo || "" },
+        branchMeta,
+        "avatar-detail",
+        {
+          zoomable: true,
+          subtitle: `${session.designation || "Faculty"} · ${dept || "All Departments"}`,
+        }
+      );
+    }
     const headingEl = document.getElementById("teacher-workspace-heading");
     const subEl = document.getElementById("teacher-workspace-sub");
     if (headingEl) headingEl.textContent = `${session.name || "Faculty"} — Teacher Workspace`;
@@ -2861,14 +3365,17 @@
         heroEl.innerHTML = `
           <div class="student-portal-hero-top">
             <div class="detail-header-identity">
-              ${renderAvatar(student, branchMeta, "avatar-detail")}
+              ${renderAvatar(student, branchMeta, "avatar-detail", {
+                zoomable: true,
+                subtitle: `${student.rollNo} · ${student.branch}`,
+              })}
               <div>
                 <div class="modal-kicker">${escapeHtml(settings.campusName || "CampusCore")} &bull; ${escapeHtml(settings.academicYear || "2026–27")}</div>
                 <h2 class="modal-title">${escapeHtml(student.name)}</h2>
-                <div class="sg-roll">
-                  <span class="mono">${escapeHtml(student.rollNo)}</span> &bull;
-                  <span class="mono">${escapeHtml(student.admissionNo || "")}</span> &bull;
-                  ${escapeHtml(student.branch)} (${escapeHtml(student.course)} &bull; ${escapeHtml(student.semester)})
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+                  <span class="pill ${branchMeta.pillClass}">${escapeHtml(student.branch)}</span>
+                  <span class="pill pill-indigo">${escapeHtml(student.course)}</span>
+                  <span class="pill pill-cyan">${escapeHtml(student.semester)}</span>
                 </div>
               </div>
             </div>
@@ -2882,11 +3389,43 @@
               }
             </div>
           </div>
-          <div class="student-portal-meta-strip">
-            <span><strong>Batch:</strong> <span class="mono">${escapeHtml(student.batch)}</span></span>
-            <span><strong>Hostel:</strong> ${escapeHtml(student.hostelStatus || "Day Scholar")}</span>
-            <span><strong>Scholarship:</strong> ${escapeHtml(student.scholarship || "None")}</span>
-            <span><strong>Guardian:</strong> ${escapeHtml(student.guardianName || "—")} (${escapeHtml(student.guardianRelation || "Guardian")})</span>
+          <div class="detail-grid detail-grid-3" style="margin-top:12px;">
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Roll No</div>
+              <div class="detail-stat-val mono">${escapeHtml(student.rollNo)}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Admission No</div>
+              <div class="detail-stat-val mono">${escapeHtml(student.admissionNo || "—")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Academic Batch</div>
+              <div class="detail-stat-val mono">${escapeHtml(student.batch || "—")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Hostel Status</div>
+              <div class="detail-stat-val">${escapeHtml(student.hostelStatus || "Day Scholar")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Scholarship</div>
+              <div class="detail-stat-val">${escapeHtml(student.scholarship || "None")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Guardian Name</div>
+              <div class="detail-stat-val">${escapeHtml(student.guardianName || "—")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Guardian Relation</div>
+              <div class="detail-stat-val">${escapeHtml(student.guardianRelation || "Guardian")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Guardian Phone</div>
+              <div class="detail-stat-val mono">${escapeHtml(student.guardianPhone || "—")}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-label">Blood Group</div>
+              <div class="detail-stat-val mono">${escapeHtml(student.bloodGroup || "—")}</div>
+            </div>
           </div>
         `;
       }
@@ -3004,16 +3543,20 @@
           </div>
           <span class="pill pill-emerald mono">Min Attendance: ${minAttPct}%</span>
         </header>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid-3">
           <div class="detail-stat-box">
             <div class="detail-stat-label">Institution Name</div>
             <div class="detail-stat-val">${escapeHtml(settings.campusName || "CampusCore Institute of Technology")}</div>
           </div>
           <div class="detail-stat-box">
-            <div class="detail-stat-label">Academic Rules</div>
-            <div class="detail-stat-val">Min ${minAttPct}% Attendance Required &bull; Standard Sem Fee ${formatCurrency(settings.defaultTotalFee || 85000)}</div>
+            <div class="detail-stat-label">Minimum Attendance</div>
+            <div class="detail-stat-val mono">${minAttPct}% Required</div>
           </div>
-          <div class="detail-stat-box detail-span-2">
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Standard Semester Fee</div>
+            <div class="detail-stat-val mono">${formatCurrency(settings.defaultTotalFee || 85000)}</div>
+          </div>
+          <div class="detail-stat-box detail-span-full">
             <div class="detail-stat-label">Active Campus Departments (${branches.length})</div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
               ${branches
@@ -3145,6 +3688,11 @@
 
   function renderReceiptModal(student) {
     const branchMeta = CampusCore.Data.getBranchMeta(student.branch);
+    const college = getCollegeBranding();
+    const kickerEl = document.getElementById("receipt-college-kicker");
+    if (kickerEl) {
+      kickerEl.textContent = `${college.label} · ${college.year} · Official Fee Receipt`;
+    }
     const body = document.getElementById("receipt-modal-body");
     if (!body) return;
     const receiptDate = student.lastPaymentDate
@@ -3153,6 +3701,17 @@
 
     body.innerHTML = `
       <div class="receipt-head-banner">
+        <div>
+          <div class="detail-stat-label">Institution</div>
+          <div class="detail-stat-val" style="font-size:14px;">${escapeHtml(college.name)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="detail-stat-label">College Code &amp; Session</div>
+          <div class="detail-stat-val mono">${escapeHtml(college.code || "—")} &bull; ${escapeHtml(college.year)}</div>
+        </div>
+      </div>
+
+      <div class="receipt-head-banner" style="margin-top:-4px;">
         <div>
           <div class="detail-stat-label">Receipt Number</div>
           <div class="detail-stat-val mono" style="font-size:15px;">${escapeHtml(student.lastReceiptNo || "REC-PENDING")}</div>
@@ -3169,16 +3728,28 @@
           <div class="detail-stat-val">${escapeHtml(student.name)}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Roll No / Admission No</div>
-          <div class="detail-stat-val mono">${escapeHtml(student.rollNo)} &bull; ${escapeHtml(student.admissionNo || "")}</div>
+          <div class="detail-stat-label">Roll No</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.rollNo)}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Department &amp; Program</div>
-          <div class="detail-stat-val">${escapeHtml(branchMeta.name)} (${escapeHtml(student.course)})</div>
+          <div class="detail-stat-label">Admission No</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.admissionNo || "—")}</div>
         </div>
         <div class="detail-stat-box">
-          <div class="detail-stat-label">Semester &amp; Payment Mode</div>
-          <div class="detail-stat-val">${escapeHtml(student.semester)} &bull; <span class="mono">${escapeHtml(student.paymentMode || "UPI")}</span></div>
+          <div class="detail-stat-label">Department</div>
+          <div class="detail-stat-val">${escapeHtml(branchMeta.name)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Course</div>
+          <div class="detail-stat-val">${escapeHtml(student.course)}</div>
+        </div>
+        <div class="detail-stat-box">
+          <div class="detail-stat-label">Semester</div>
+          <div class="detail-stat-val">${escapeHtml(student.semester)}</div>
+        </div>
+        <div class="detail-stat-box detail-span-full">
+          <div class="detail-stat-label">Payment Mode</div>
+          <div class="detail-stat-val mono">${escapeHtml(student.paymentMode || "UPI")}</div>
         </div>
       </div>
 
@@ -3213,6 +3784,8 @@
 
   CampusCore.Render = {
     renderAll,
+    renderAdminPanel,
+    setAdminAccountsPage,
     renderDetailModal,
     renderReceiptModal,
     renderAttendanceHistoryModal,

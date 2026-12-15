@@ -189,7 +189,70 @@
     };
   }
 
-  function exportStudentsCsv(students, filenamePrefix = "campuscore-students") {
+  function triggerFileDownload(content, mimeType, filename) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeCsvCell(value) {
+    const str = String(value ?? "");
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function exportStudentsCsv(
+    students,
+    filenamePrefix = "campuscore-students",
+    { includeConfidential = false } = {}
+  ) {
+    if (!includeConfidential) {
+      const headers = [
+        "Roll No",
+        "Admission No",
+        "Name",
+        "Branch",
+        "Course",
+        "Batch",
+        "Semester",
+        "CGPA",
+        "Attendance (%)",
+        "Status",
+      ];
+      const rows = students.map((s) =>
+        [
+          s.rollNo,
+          s.admissionNo || "",
+          s.name,
+          s.branch,
+          s.course,
+          s.batch,
+          s.semester,
+          Number(s.cgpa).toFixed(2),
+          s.attendance,
+          s.status || "Active",
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      );
+      const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      triggerFileDownload(
+        csv,
+        "text/csv;charset=utf-8;",
+        `${filenamePrefix}-safe-${dateStamp}.csv`
+      );
+      return;
+    }
+
     const headers = [
       "ID",
       "Admission No",
@@ -224,14 +287,6 @@
       "Remarks",
       "Status",
     ];
-
-    const escapeCsv = (value) => {
-      const str = String(value ?? "");
-      if (/[",\n]/.test(str)) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    };
 
     const rows = students.map((s) =>
       [
@@ -268,21 +323,290 @@
         s.remarks || "",
         s.status,
       ]
-        .map(escapeCsv)
+        .map(escapeCsvCell)
         .join(",")
     );
 
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
     const dateStamp = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.download = `${filenamePrefix}-${dateStamp}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    triggerFileDownload(
+      csv,
+      "text/csv;charset=utf-8;",
+      `${filenamePrefix}-${dateStamp}.csv`
+    );
+  }
+
+  function exportAttendanceCsv(
+    students,
+    dateStr,
+    dayMarks = {},
+    filenamePrefix = "campuscore-attendance",
+    { includeConfidential = false } = {}
+  ) {
+    const headers = includeConfidential
+      ? [
+          "Roll No",
+          "Admission No",
+          "Name",
+          "Branch",
+          "Course",
+          "Batch",
+          "Semester",
+          "Date",
+          "Day Status",
+          "Classes Attended",
+          "Classes Held",
+          "Overall Attendance (%)",
+          "Phone",
+          "Status",
+        ]
+      : [
+          "Roll No",
+          "Name",
+          "Branch",
+          "Course",
+          "Batch",
+          "Semester",
+          "Date",
+          "Day Status",
+          "Classes Attended",
+          "Classes Held",
+          "Overall Attendance (%)",
+          "Status",
+        ];
+    const rows = students.map((s) => {
+      const base = [
+        s.rollNo,
+        ...(includeConfidential ? [s.admissionNo || ""] : []),
+        s.name,
+        s.branch,
+        s.course,
+        s.batch,
+        s.semester,
+        dateStr || "",
+        dayMarks[s.id] || "Unmarked",
+        s.classesAttended ?? 0,
+        s.classesHeld ?? 50,
+        s.attendance ?? 0,
+        ...(includeConfidential ? [s.mobile || ""] : []),
+        s.status || "Active",
+      ];
+      return base.map(escapeCsvCell).join(",");
+    });
+    const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
+    triggerFileDownload(
+      csv,
+      "text/csv;charset=utf-8;",
+      `${filenamePrefix}-${dateStr || new Date().toISOString().slice(0, 10)}.csv`
+    );
+  }
+
+  function exportFeesCsv(
+    students,
+    filenamePrefix = "campuscore-fees",
+    { includeConfidential = false } = {}
+  ) {
+    if (!includeConfidential) {
+      const headers = [
+        "Roll No",
+        "Name",
+        "Branch",
+        "Course",
+        "Batch",
+        "Semester",
+        "Fee Status",
+      ];
+      const rows = students.map((s) =>
+        [
+          s.rollNo,
+          s.name,
+          s.branch,
+          s.course,
+          s.batch,
+          s.semester,
+          s.feeStatus || "Pending",
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      );
+      const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      triggerFileDownload(
+        csv,
+        "text/csv;charset=utf-8;",
+        `${filenamePrefix}-status-${dateStamp}.csv`
+      );
+      return;
+    }
+
+    const headers = [
+      "Roll No",
+      "Admission No",
+      "Name",
+      "Phone",
+      "Branch",
+      "Course",
+      "Batch",
+      "Semester",
+      "Total Fee",
+      "Paid Amount",
+      "Balance Due",
+      "Fee Status",
+      "Receipt No",
+      "Payment Mode",
+      "Last Payment Date",
+    ];
+    const rows = students.map((s) =>
+      [
+        s.rollNo,
+        s.admissionNo || "",
+        s.name,
+        s.mobile || "",
+        s.branch,
+        s.course,
+        s.batch,
+        s.semester,
+        s.totalFee ?? 85000,
+        s.paidAmount ?? 0,
+        s.balanceDue ?? 0,
+        s.feeStatus || "Pending",
+        s.lastReceiptNo || "",
+        s.paymentMode || "",
+        s.lastPaymentDate || "",
+      ]
+        .map(escapeCsvCell)
+        .join(",")
+    );
+    const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    triggerFileDownload(
+      csv,
+      "text/csv;charset=utf-8;",
+      `${filenamePrefix}-${dateStamp}.csv`
+    );
+  }
+
+  function buildWhatsAppSummary({
+    students = [],
+    branchLabel = "All Departments",
+    batchLabel = "All Batches",
+    dateStr = new Date().toISOString().slice(0, 10),
+    dayMarks = {},
+    includeAttendance = true,
+    includeFees = false,
+    includeStudentLists = true,
+    campusName = "CampusCore",
+    minAttendancePct = 75,
+  } = {}) {
+    const activeStudents = students.filter((s) => s.status !== "Archived");
+    const lines = [
+      `*${campusName} — Class Update*`,
+      `Department: *${branchLabel || "All Departments"}*`,
+      `Batch: *${batchLabel || "All Batches"}* | Date: *${dateStr}*`,
+      `Total Students: *${activeStudents.length}*`,
+    ];
+
+    if (includeAttendance) {
+      let present = 0;
+      let late = 0;
+      let absent = 0;
+      let excused = 0;
+      let unmarked = 0;
+      let belowThreshold = 0;
+      const absentList = [];
+      const lateList = [];
+
+      activeStudents.forEach((s) => {
+        const mark = dayMarks[s.id];
+        if (mark === "Present") present += 1;
+        else if (mark === "Late") {
+          late += 1;
+          lateList.push(`${s.rollNo} - ${s.name}`);
+        } else if (mark === "Absent") {
+          absent += 1;
+          absentList.push(`${s.rollNo} - ${s.name}`);
+        } else if (mark === "Excused") {
+          excused += 1;
+        } else {
+          unmarked += 1;
+        }
+        if (Number(s.attendance) < minAttendancePct) belowThreshold += 1;
+      });
+
+      const avgAtt =
+        activeStudents.length > 0
+          ? (
+              activeStudents.reduce((acc, s) => acc + (Number(s.attendance) || 0), 0) /
+              activeStudents.length
+            ).toFixed(1)
+          : "0.0";
+
+      lines.push(
+        "",
+        `*Attendance Summary (${dateStr}):*`,
+        `• Present: *${present}* | Late: *${late}* | Absent: *${absent}* | Excused: *${excused}*${unmarked > 0 ? ` | Unmarked: *${unmarked}*` : ""}`,
+        `• Avg Attendance: *${avgAtt}%* | Below ${minAttendancePct}%: *${belowThreshold}*`
+      );
+
+      if (includeStudentLists) {
+        if (absentList.length > 0) {
+          const shown = absentList.slice(0, 20);
+          const extra = absentList.length - shown.length;
+          lines.push(`_Absent (${absentList.length}):_ ${shown.join(", ")}${extra > 0 ? ` (+${extra} more)` : ""}`);
+        }
+        if (lateList.length > 0) {
+          const shown = lateList.slice(0, 15);
+          const extra = lateList.length - shown.length;
+          lines.push(`_Late (${lateList.length}):_ ${shown.join(", ")}${extra > 0 ? ` (+${extra} more)` : ""}`);
+        }
+      }
+    }
+
+    if (includeFees) {
+      let paid = 0;
+      let partial = 0;
+      let pending = 0;
+      const clearanceList = [];
+
+      activeStudents.forEach((s) => {
+        const status = s.feeStatus || "Paid";
+        if (status === "Paid") paid += 1;
+        else if (status === "Partial") {
+          partial += 1;
+          clearanceList.push(`${s.rollNo} - ${s.name} (Partial)`);
+        } else {
+          pending += 1;
+          clearanceList.push(`${s.rollNo} - ${s.name} (Pending)`);
+        }
+      });
+
+      lines.push(
+        "",
+        `*Fee Clearance Reminder:*`,
+        `• Cleared (Paid): *${paid}* | Partial: *${partial}* | Pending: *${pending}*`
+      );
+
+      if (includeStudentLists && clearanceList.length > 0) {
+        const shown = clearanceList.slice(0, 20);
+        const extra = clearanceList.length - shown.length;
+        lines.push(`_Clearance Pending (${clearanceList.length}):_`);
+        shown.forEach((entry) => lines.push(`  - ${entry}`));
+        if (extra > 0) lines.push(`  ...and ${extra} more student(s)`);
+      }
+      lines.push(`_Note: Check your Student Portal or Accounts Office for personal fee details._`);
+    }
+
+    lines.push("", `_Shared via ${campusName}_`);
+    return lines.join("\n");
+  }
+
+  function exportTextReport(text, filenamePrefix = "campuscore-whatsapp-summary") {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    triggerFileDownload(
+      String(text || ""),
+      "text/plain;charset=utf-8;",
+      `${filenamePrefix}-${dateStamp}.txt`
+    );
   }
 
   function exportStudentsJson(students, filenamePrefix = "campuscore-backup") {
@@ -294,22 +618,49 @@
       students,
     };
     const json = JSON.stringify(payload, null, 2);
-    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
     const dateStamp = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.download = `${filenamePrefix}-${dateStamp}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    triggerFileDownload(
+      json,
+      "application/json;charset=utf-8;",
+      `${filenamePrefix}-${dateStamp}.json`
+    );
   }
 
-  function pickField(obj, keys) {
+  function buildNormalizedLookup(obj) {
+    const map = {};
+    if (!obj || typeof obj !== "object") return map;
+    Object.keys(obj).forEach((key) => {
+      const norm = String(key)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+      if (norm && map[norm] === undefined) {
+        map[norm] = obj[key];
+      }
+    });
+    return map;
+  }
+
+  function pickField(obj, keys, normMap = null) {
     for (const k of keys) {
       if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
         return obj[k];
+      }
+    }
+    if (normMap) {
+      for (const k of keys) {
+        const norm = String(k)
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+        if (
+          norm &&
+          normMap[norm] !== undefined &&
+          normMap[norm] !== null &&
+          String(normMap[norm]).trim() !== ""
+        ) {
+          return normMap[norm];
+        }
       }
     }
     return undefined;
@@ -317,62 +668,122 @@
 
   function normalizeImportedRecord(raw) {
     if (!raw || typeof raw !== "object") return {};
+    const normMap = buildNormalizedLookup(raw);
     const cleanNa = (val) => {
       const s = String(val ?? "").trim();
       return !s || /^(n\/a|na|none|-|—)$/i.test(s) ? "" : s;
     };
 
-    const rawBranch = String(pickField(raw, ["branch", "Branch", "Department", "department"]) || "Computer Science").trim();
+    const rawBranch = String(
+      pickField(raw, ["branch", "Branch", "Department", "department"], normMap) ||
+        "Computer Science"
+    ).trim();
     const branch =
       rawBranch === "Artificial Intelligence & Machine Learni"
         ? "Artificial Intelligence & Machine Learning"
         : rawBranch;
 
-    const rawHostel = String(pickField(raw, ["hostelStatus", "Hostel Status", "hostel_status"]) || "").trim();
-    const hostelStatus = rawHostel === "Hosteller" ? "Hostel Resident" : (rawHostel || "Day Scholar");
+    const rawHostel = String(
+      pickField(raw, ["hostelStatus", "Hostel Status", "hostel_status"], normMap) || ""
+    ).trim();
+    const hostelStatus =
+      rawHostel === "Hosteller" ? "Hostel Resident" : rawHostel || "Day Scholar";
 
-    const idVal = pickField(raw, ["id", "ID", "Id"]);
-    const backlogsVal = pickField(raw, ["backlogs", "Active Backlogs", "activeBacklogs"]);
-    const cgpaVal = pickField(raw, ["cgpa", "CGPA"]);
-    const attVal = pickField(raw, ["attendance", "Attendance (%)", "Attendance"]);
-    const totalFeeVal = pickField(raw, ["totalFee", "Total Fee"]);
-    const paidVal = pickField(raw, ["paidAmount", "Paid Amount"]);
-    const balVal = pickField(raw, ["balanceDue", "Balance Due"]);
+    const idVal = pickField(raw, ["id", "ID", "Id"], normMap);
+    const backlogsVal = pickField(
+      raw,
+      ["backlogs", "Active Backlogs", "activeBacklogs"],
+      normMap
+    );
+    const cgpaVal = pickField(raw, ["cgpa", "CGPA"], normMap);
+    const attVal = pickField(
+      raw,
+      ["attendance", "Attendance (%)", "Attendance %", "Attendance"],
+      normMap
+    );
+    const classesHeldVal = pickField(raw, ["classesHeld", "Classes Held"], normMap);
+    const classesAttVal = pickField(
+      raw,
+      ["classesAttended", "Classes Attended"],
+      normMap
+    );
+    const totalFeeVal = pickField(raw, ["totalFee", "Total Fee"], normMap);
+    const paidVal = pickField(raw, ["paidAmount", "Paid Amount"], normMap);
+    const balVal = pickField(raw, ["balanceDue", "Balance Due"], normMap);
 
     return {
       ...raw,
       ...(idVal !== undefined ? { id: Number(idVal) || idVal } : {}),
-      admissionNo: String(pickField(raw, ["admissionNo", "Admission No", "admission_no"]) || "").trim(),
-      rollNo: String(pickField(raw, ["rollNo", "Roll No", "roll_no"]) || "").trim(),
-      name: String(pickField(raw, ["name", "Name", "Full Name", "fullName"]) || "").trim(),
-      email: String(pickField(raw, ["email", "Email", "Email Address"]) || "").trim(),
-      mobile: String(pickField(raw, ["mobile", "Phone", "phone", "Phone Number", "Mobile"]) ?? "").trim(),
-      dob: String(pickField(raw, ["dob", "DOB", "Date of Birth"]) || "").trim(),
-      gender: String(pickField(raw, ["gender", "Gender"]) || "Prefer not to say").trim(),
-      bloodGroup: String(pickField(raw, ["bloodGroup", "Blood Group"]) || "").trim(),
-      category: String(pickField(raw, ["category", "Category", "Admission Category"]) || "General").trim(),
-      address: String(pickField(raw, ["address", "Address", "Residential Address"]) || "").trim(),
-      guardianName: String(pickField(raw, ["guardianName", "Guardian Name"]) || "").trim(),
-      guardianRelation: String(pickField(raw, ["guardianRelation", "Guardian Relation"]) || "Guardian").trim(),
-      guardianPhone: String(pickField(raw, ["guardianPhone", "Guardian Phone"]) ?? "").trim(),
+      admissionNo: String(
+        pickField(raw, ["admissionNo", "Admission No", "admission_no"], normMap) || ""
+      ).trim(),
+      rollNo: String(
+        pickField(raw, ["rollNo", "Roll No", "roll_no"], normMap) || ""
+      ).trim(),
+      name: String(
+        pickField(raw, ["name", "Name", "Full Name", "Student Name", "fullName"], normMap) ||
+          ""
+      ).trim(),
+      email: String(
+        pickField(raw, ["email", "Email", "Email Address"], normMap) || ""
+      ).trim(),
+      mobile: String(
+        pickField(
+          raw,
+          ["mobile", "Phone", "phone", "Phone Number", "Mobile", "Mobile No"],
+          normMap
+        ) ?? ""
+      ).trim(),
+      dob: String(
+        pickField(raw, ["dob", "DOB", "Date of Birth"], normMap) || ""
+      ).trim(),
+      gender: String(pickField(raw, ["gender", "Gender"], normMap) || "Prefer not to say").trim(),
+      bloodGroup: String(
+        pickField(raw, ["bloodGroup", "Blood Group"], normMap) || ""
+      ).trim(),
+      category: String(
+        pickField(raw, ["category", "Category", "Admission Category"], normMap) || "General"
+      ).trim(),
+      address: String(
+        pickField(raw, ["address", "Address", "Residential Address"], normMap) || ""
+      ).trim(),
+      guardianName: String(
+        pickField(raw, ["guardianName", "Guardian Name"], normMap) || ""
+      ).trim(),
+      guardianRelation: String(
+        pickField(raw, ["guardianRelation", "Guardian Relation"], normMap) || "Guardian"
+      ).trim(),
+      guardianPhone: String(
+        pickField(raw, ["guardianPhone", "Guardian Phone", "Guardian Mobile"], normMap) ?? ""
+      ).trim(),
       branch,
-      course: String(pickField(raw, ["course", "Course"]) || "B.Tech").trim(),
-      batch: String(pickField(raw, ["batch", "Batch"]) || "").trim(),
-      semester: String(pickField(raw, ["semester", "Semester"]) || "Sem 1").trim(),
-      admissionDate: String(pickField(raw, ["admissionDate", "Admission Date"]) || "").trim(),
+      course: String(pickField(raw, ["course", "Course"], normMap) || "B.Tech").trim(),
+      batch: String(pickField(raw, ["batch", "Batch"], normMap) || "").trim(),
+      semester: String(pickField(raw, ["semester", "Semester"], normMap) || "Sem 1").trim(),
+      admissionDate: String(
+        pickField(raw, ["admissionDate", "Admission Date"], normMap) || ""
+      ).trim(),
       hostelStatus,
-      scholarship: String(pickField(raw, ["scholarship", "Scholarship"]) || "None").trim(),
+      scholarship: String(
+        pickField(raw, ["scholarship", "Scholarship"], normMap) || "None"
+      ).trim(),
       backlogs: backlogsVal !== undefined ? Number(backlogsVal) || 0 : 0,
       ...(cgpaVal !== undefined ? { cgpa: Number(cgpaVal) } : {}),
       ...(attVal !== undefined ? { attendance: Number(attVal) } : {}),
+      ...(classesHeldVal !== undefined ? { classesHeld: Number(classesHeldVal) } : {}),
+      ...(classesAttVal !== undefined ? { classesAttended: Number(classesAttVal) } : {}),
       ...(totalFeeVal !== undefined ? { totalFee: Number(totalFeeVal) } : {}),
       ...(paidVal !== undefined ? { paidAmount: Number(paidVal) } : {}),
       ...(balVal !== undefined ? { balanceDue: Number(balVal) } : {}),
-      feeStatus: String(pickField(raw, ["feeStatus", "Fee Status"]) || "Paid").trim(),
-      lastReceiptNo: cleanNa(pickField(raw, ["lastReceiptNo", "Receipt No", "receiptNo"])),
-      paymentMode: cleanNa(pickField(raw, ["paymentMode", "Payment Mode"])),
-      remarks: String(pickField(raw, ["remarks", "Remarks"]) || "").trim(),
-      status: String(pickField(raw, ["status", "Status"]) || "Active").trim(),
+      feeStatus: String(pickField(raw, ["feeStatus", "Fee Status"], normMap) || "Paid").trim(),
+      lastReceiptNo: cleanNa(
+        pickField(raw, ["lastReceiptNo", "Receipt No", "receiptNo"], normMap)
+      ),
+      paymentMode: cleanNa(
+        pickField(raw, ["paymentMode", "Payment Mode"], normMap)
+      ),
+      remarks: String(pickField(raw, ["remarks", "Remarks"], normMap) || "").trim(),
+      status: String(pickField(raw, ["status", "Status"], normMap) || "Active").trim(),
     };
   }
 
@@ -641,7 +1052,7 @@
     const siRegex = /<si\b[^>]*>([\s\S]*?)<\/si>/gi;
     let m;
     while ((m = siRegex.exec(xml)) !== null) {
-      const inner = m[1];
+      const inner = m[1].replace(/<rPh\b[^>]*>[\s\S]*?<\/rPh>/gi, "");
       let text = "";
       const tRegex = /<t\b[^>]*>([\s\S]*?)<\/t>/gi;
       let tm;
@@ -661,21 +1072,30 @@
       const rowXml = rm[1];
       const rowValues = [];
       let fallbackCol = 0;
-      const cellRegex = /<c\b([^>]*)>([\s\S]*?)<\/c>|<c\b([^>]*)\/>/gi;
+      const cellRegex = /<c\b([^>]*?)\/>|<c\b([^>]*)>([\s\S]*?)<\/c>/gi;
       let cm;
       while ((cm = cellRegex.exec(rowXml)) !== null) {
-        const attrs = cm[1] || cm[3] || "";
-        const body = cm[2] || "";
+        const isSelfClosing = cm[1] !== undefined;
+        const attrs = isSelfClosing ? cm[1] : cm[2] || "";
+        const body = isSelfClosing ? "" : cm[3] || "";
         const refMatch = attrs.match(/\br="([^"]+)"/i);
         const typeMatch = attrs.match(/\bt="([^"]+)"/i);
         const colIdx = refMatch ? colLettersToIndex(refMatch[1]) : fallbackCol;
         fallbackCol = colIdx + 1;
 
+        if (isSelfClosing) {
+          rowValues[colIdx] = "";
+          continue;
+        }
+
         const cellType = typeMatch ? typeMatch[1] : "";
         let value = "";
         if (cellType === "inlineStr") {
-          const tMatch = body.match(/<t\b[^>]*>([\s\S]*?)<\/t>/i);
-          value = tMatch ? decodeXmlEntities(tMatch[1]) : "";
+          const tRegex = /<t\b[^>]*>([\s\S]*?)<\/t>/gi;
+          let tm;
+          while ((tm = tRegex.exec(body)) !== null) {
+            value += decodeXmlEntities(tm[1]);
+          }
         } else {
           const vMatch = body.match(/<v\b[^>]*>([\s\S]*?)<\/v>/i);
           const rawV = vMatch ? decodeXmlEntities(vMatch[1]) : "";
@@ -703,15 +1123,22 @@
   async function parseAndValidateXlsxImport(arrayBuffer) {
     try {
       const entries = await readZipTextEntries(arrayBuffer);
-      const sharedStrings = extractSharedStrings(entries["xl/sharedStrings.xml"]);
-      let sheetPath = "xl/worksheets/sheet1.xml";
-      if (!entries[sheetPath]) {
-        const firstSheet = Object.keys(entries)
+      const entryKeys = Object.keys(entries);
+      const sharedStringsKey = entryKeys.find(
+        (k) => k.toLowerCase() === "xl/sharedstrings.xml"
+      );
+      const sharedStrings = extractSharedStrings(
+        sharedStringsKey ? entries[sharedStringsKey] : ""
+      );
+      let sheetPath = entryKeys.find(
+        (k) => k.toLowerCase() === "xl/worksheets/sheet1.xml"
+      );
+      if (!sheetPath) {
+        sheetPath = entryKeys
           .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
           .sort()[0];
-        if (firstSheet) sheetPath = firstSheet;
       }
-      const sheetXml = entries[sheetPath];
+      const sheetXml = sheetPath ? entries[sheetPath] : "";
       if (!sheetXml) {
         return { ok: false, error: "Could not find a worksheet inside the .xlsx file." };
       }
@@ -813,6 +1240,10 @@
   CampusCore.Analytics = {
     computeMetrics,
     exportStudentsCsv,
+    exportAttendanceCsv,
+    exportFeesCsv,
+    buildWhatsAppSummary,
+    exportTextReport,
     exportStudentsJson,
     normalizeImportedRecord,
     parseAndValidateJsonImport,
